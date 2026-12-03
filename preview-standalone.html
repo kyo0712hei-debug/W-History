@@ -1,0 +1,1589 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100e20">
+  <meta name="description" content="歴史の出来事を前後にはさむ年代ゲーム。">
+  <title>はさめ！世界史年代Guessr</title>
+  <style>
+:root {
+  color-scheme: dark;
+  --night: #100e20;
+  --nav: #0c0b18;
+  --panel: #19162c;
+  --panel-raised: #211b3b;
+  --panel-bright: #302455;
+  --violet: #7355c6;
+  --lilac: #b3a0ff;
+  --gold: #f1c84e;
+  --red: #e64d5a;
+  --green: #75d37b;
+  --ink: #f8f6ff;
+  --muted: #a9a5bf;
+  --line: rgb(210 199 255 / 16%);
+  --shadow: 0 18px 44px rgb(0 0 0 / 26%);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+}
+
+* { box-sizing: border-box; }
+body {
+  min-height: 100vh;
+  margin: 0;
+  color: var(--ink);
+  background-color: var(--night);
+  background-image:
+    radial-gradient(circle at 18% 19%, rgb(255 255 255 / 56%) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 72% 31%, rgb(198 173 255 / 52%) 0 1px, transparent 1.7px),
+    radial-gradient(circle at 42% 78%, rgb(255 255 255 / 40%) 0 .8px, transparent 1.4px),
+    radial-gradient(ellipse at 52% 40%, rgb(81 48 142 / 28%), transparent 45rem),
+    linear-gradient(180deg, #151126, #0e0d1c 70%);
+  background-size: 97px 113px, 173px 191px, 137px 149px, auto, auto;
+  line-height: 1.5;
+}
+button, input, select { font: inherit; }
+button { color: inherit; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.app-shell { min-height: 100vh; display: flex; flex-direction: column; }
+
+.site-header {
+  position: sticky;
+  z-index: 10;
+  top: 0;
+  height: 72px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: clamp(24px, 4vw, 58px);
+  background: rgb(12 11 24 / 96%);
+  border-top: 5px solid #332b4c;
+  border-bottom: 1px solid rgb(210 199 255 / 10%);
+  box-shadow: 0 5px 20px rgb(0 0 0 / 17%);
+}
+.brand { display: inline-flex; flex: 0 0 auto; align-items: center; color: var(--ink); text-decoration: none; }
+.brand-name { color: #fff; font-size: 15px; font-weight: 950; letter-spacing: -.035em; }
+.brand-name span { color: #ff5965; }
+.main-nav { height: 100%; display: flex; align-items: stretch; gap: 5px; }
+.nav-link { position: relative; min-width: 104px; padding: 0 14px; color: #ddd9ed; background: transparent; border: 0; cursor: pointer; font-weight: 800; }
+.nav-link:hover { color: #fff; background: rgb(255 255 255 / 4%); }
+.nav-link.is-active::after { position: absolute; right: 12px; bottom: 0; left: 12px; height: 3px; content: ""; background: var(--red); border-radius: 3px 3px 0 0; }
+.header-count { margin-left: auto; padding: 7px 12px; display: flex; align-items: baseline; gap: 5px; color: var(--muted); background: #19162c; border: 1px solid var(--line); border-radius: 999px; font-size: 11px; }
+.header-count strong { color: var(--gold); font-size: 14px; }
+.is-playing .main-nav, .is-playing .header-count { display: none; }
+
+.screen { width: min(1260px, calc(100% - 44px)); margin: 0 auto; flex: 1; }
+.home-screen { width: min(1460px, calc(100% - 44px)); padding: 22px 0 28px; display: flex; flex-direction: column; justify-content: center; }
+.home-layout { position: relative; min-height: min(680px, calc(100svh - 116px)); display: grid; grid-template-columns: 252px minmax(280px, 1fr) 310px; align-items: center; gap: 22px; }
+.home-mode-rail { display: grid; gap: 14px; }
+.mode-card {
+  min-height: 158px;
+  position: relative;
+  overflow: hidden;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 3px;
+  text-align: left;
+  background: linear-gradient(142deg, #533a96, #34205f 72%, #241b4c);
+  border: 1px solid rgb(211 196 255 / 16%);
+  border-radius: 17px;
+  box-shadow: 0 12px 26px rgb(0 0 0 / 25%);
+  cursor: pointer;
+  transition: transform .16s, filter .16s, box-shadow .16s;
+}
+.mode-card::before { position: absolute; inset: 0; content: ""; pointer-events: none; background: radial-gradient(circle at 90% 15%, rgb(255 255 255 / 12%), transparent 42%), repeating-linear-gradient(135deg, transparent 0 32px, rgb(255 255 255 / 2%) 33px 35px); }
+.mode-card::after { position: absolute; right: -34px; bottom: -50px; width: 142px; height: 142px; content: ""; border: 1px dotted rgb(255 255 255 / 22%); border-radius: 50%; box-shadow: 0 0 0 16px rgb(255 255 255 / 2%), 0 0 0 32px rgb(255 255 255 / 2%); }
+.mode-card:hover { filter: brightness(1.12); transform: translateY(-2px); box-shadow: 0 18px 32px rgb(0 0 0 / 31%); }
+.mode-card strong { position: relative; z-index: 1; font-size: 25px; font-weight: 850; letter-spacing: -.02em; }
+.mode-tag { position: relative; z-index: 1; color: #d2c4ff; font-size: 10px; font-weight: 850; letter-spacing: .16em; }
+.mode-online { background: linear-gradient(145deg, #3e5795, #30245d 68%, #241b4c); }
+.mode-online .mode-tag { color: #bfd9ff; }
+
+.home-stage { min-width: 0; min-height: 510px; position: relative; display: grid; place-items: center; isolation: isolate; }
+.home-stage::before { position: absolute; z-index: -2; width: min(70%, 360px); aspect-ratio: 1; content: ""; background: radial-gradient(circle, rgb(119 86 196 / 30%), rgb(69 47 120 / 12%) 48%, transparent 72%); filter: blur(5px); }
+.stage-orbit { position: absolute; width: min(82%, 410px); aspect-ratio: 1; border: 1px solid rgb(183 159 250 / 13%); border-radius: 50%; }
+.orbit-one { transform: rotateX(70deg) rotateZ(-14deg); }
+.orbit-two { width: min(68%, 340px); border-style: dashed; transform: rotateX(65deg) rotateZ(23deg); }
+.stage-axis { position: absolute; top: 50%; right: 4%; left: 4%; height: 2px; background: linear-gradient(90deg, transparent, #8e6ddd 22%, #edc65b 50%, #8e6ddd 78%, transparent); box-shadow: 0 0 14px rgb(157 123 231 / 46%); }
+.stage-axis::before, .stage-axis::after { position: absolute; top: 50%; width: 8px; height: 8px; content: ""; background: #ddc2ff; border: 2px solid #33244f; border-radius: 50%; transform: translateY(-50%); box-shadow: 0 0 12px #b393ff; }
+.stage-axis::before { left: 23%; }
+.stage-axis::after { right: 23%; }
+.stage-card { position: absolute; width: clamp(94px, 11vw, 140px); height: clamp(130px, 15vw, 180px); background: linear-gradient(145deg, #f0dcad, #d5b879); border: 1px solid #ffe7ae; border-radius: 11px; box-shadow: 0 20px 28px rgb(0 0 0 / 36%), inset 0 0 0 5px rgb(255 255 255 / 17%); }
+.stage-card::before { position: absolute; inset: 10px; content: ""; border: 1px solid rgb(255 247 218 / 40%); border-radius: 7px; }
+.stage-card-left { left: 9%; transform: translateY(-18%) rotate(-11deg); }
+.stage-card-center { z-index: 2; color: #fff; background: linear-gradient(145deg, #7a5ccc, #443174); border-color: #b29af7; transform: translateY(3%) rotate(2deg); box-shadow: 0 18px 38px rgb(0 0 0 / 46%), 0 0 26px rgb(150 112 229 / 32%); }
+.stage-card-right { right: 9%; transform: translateY(-16%) rotate(10deg); }
+.home-tools { min-width: 0; }
+.scope-panel { padding: 22px 18px; background: linear-gradient(150deg, #2c1e54, #1d1939); border: 1px solid rgb(196 175 255 / 22%); border-radius: 17px; box-shadow: var(--shadow); }
+.scope-panel-heading { margin-bottom: 20px; }
+.scope-panel-heading h2 { margin: 0; font-size: 17px; }
+.scope-picker { min-width: 0; display: grid; gap: 8px; color: var(--muted); font-size: 12px; font-weight: 650; }
+.scope-picker select { width: 100%; min-width: 0; min-height: 49px; padding: 10px 38px 10px 12px; color: #f8f6ff; background-color: #17142b; border: 1px solid rgb(203 188 255 / 38%); border-radius: 8px; font-size: 14px; line-height: 1.4; text-overflow: ellipsis; }
+.name-field input, .join-room-form input { width: 100%; min-height: 46px; padding: 9px 12px; color: var(--ink); background: #17142b; border: 1px solid rgb(203 188 255 / 24%); border-radius: 8px; }
+.scope-picker select:hover, .name-field input:hover, .join-room-form input:hover { border-color: rgb(203 188 255 / 48%); }
+.scope-picker optgroup { color: #b9aae6; background: #17142b; }
+.scope-picker option { color: var(--ink); background: #17142b; }
+.visually-hidden { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important; }
+
+.online-panel { width: min(900px, 100%); margin: auto; padding: clamp(18px, 3vw, 30px); background: linear-gradient(140deg, #201b3a, #17152c); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+.online-heading, .room-title-row, .room-controls, .room-player-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.online-heading { margin-bottom: 18px; }
+.online-heading h2 { margin: 0; font-size: 24px; }
+.text-button, .back-button { min-height: 38px; padding: 7px 11px; color: #c9c0e7; background: transparent; border: 0; border-radius: 7px; cursor: pointer; font-weight: 700; }
+.text-button:hover, .back-button:hover { color: #fff; background: rgb(255 255 255 / 7%); }
+.name-field { max-width: 390px; margin-bottom: 18px; display: grid; gap: 6px; color: var(--muted); font-size: 12px; font-weight: 650; }
+.online-mode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.online-mode-card { min-height: 124px; padding: 19px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; text-align: left; background: linear-gradient(135deg, #392967, #292047); border: 1px solid rgb(198 180 255 / 19%); border-radius: 11px; cursor: pointer; transition: background .15s, transform .15s; }
+.online-mode-card:hover { background: linear-gradient(135deg, #49347d, #312452); transform: translateY(-1px); }
+.online-mode-card strong { font-size: 21px; }
+.online-mode-card span { color: var(--muted); font-size: 11px; }
+.online-subpanel { margin-top: 17px; padding: 19px; background: rgb(10 9 22 / 38%); border: 1px solid var(--line); border-radius: 10px; }
+.online-subpanel h3 { margin: 4px 0 14px; color: #eee9ff; font-size: 17px; }
+.subpanel-back { margin: -7px 0 6px -9px; }
+.room-actions { display: grid; grid-template-columns: minmax(170px, .8fr) minmax(260px, 1.2fr); align-items: end; gap: 16px; }
+.join-room-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 7px 9px; }
+.join-room-form label { grid-column: 1 / -1; color: var(--muted); font-size: 12px; font-weight: 650; }
+.room-code { display: inline-block; color: var(--gold); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 28px; font-weight: 850; letter-spacing: .16em; }
+.room-status { min-height: 19px; margin: 8px 0; color: var(--muted); font-size: 12px; }
+.room-player-list { margin: 0; padding: 0; list-style: none; }
+.room-player-row { min-height: 40px; padding: 7px 10px; border-top: 1px solid var(--line); font-size: 12px; }
+.player-state { color: var(--muted); font-size: 11px; }
+.player-state.is-ready { color: var(--green); font-weight: 800; }
+.room-controls { margin-top: 13px; justify-content: flex-start; flex-wrap: wrap; }
+.rank-note { margin: 9px 0 0; color: var(--muted); font-size: 11px; }
+
+.primary-button, .secondary-button { min-height: 43px; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 8px; cursor: pointer; font-weight: 750; transition: background .15s, transform .15s, box-shadow .15s; }
+.primary-button { color: white; background: linear-gradient(180deg, #e95764, #c9364d); border: 1px solid rgb(255 255 255 / 17%); box-shadow: 0 3px 0 #86263b; }
+.primary-button:hover:not(:disabled) { background: linear-gradient(180deg, #ff6873, #dc4058); transform: translateY(-1px); box-shadow: 0 4px 0 #86263b; }
+.primary-button:disabled, .place-button:disabled { opacity: .42; cursor: not-allowed; box-shadow: none; }
+.secondary-button { color: #e7e1ff; background: #30274d; border: 1px solid rgb(207 191 255 / 26%); }
+.secondary-button:hover { background: #3b3060; }
+
+.game-screen { max-width: 890px; padding: 14px 0 36px; }
+.game-toolbar { min-height: 44px; margin-bottom: 9px; display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center; }
+.back-button { justify-self: start; }
+.round-info { display: flex; flex-direction: column; align-items: center; color: #f3edff; font-size: 13px; font-weight: 800; }
+.round-label { color: #b6acd3; font-size: 10px; font-weight: 650; }
+.score-chip { min-width: 100px; padding: 5px 11px; display: flex; justify-content: space-between; align-items: center; gap: 10px; justify-self: end; color: #f3edff; background: #201b38; border: 1px solid var(--line); border-radius: 8px; }
+.score-chip span { color: var(--muted); font-size: 11px; }
+.score-chip strong { color: var(--gold); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 17px; }
+.round-progress { height: 5px; margin: 0 0 12px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+.round-progress span { background: rgb(203 191 236 / 16%); border-radius: 999px; }
+.round-progress span.is-done { background: linear-gradient(90deg, #7258c4, #ac91f0); }
+.round-progress span.is-current { background: linear-gradient(90deg, #ffe177, #f2bb41); box-shadow: 0 0 11px rgb(242 187 65 / 42%); }
+.rank-battle-bar { margin: 0 0 12px; padding: 9px 13px; display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #f1edff; background: linear-gradient(110deg, #382562, #211b3b); border: 1px solid rgb(196 175 255 / 21%); border-radius: 9px; }
+.rank-player { font-weight: 750; }
+.rank-hp { min-width: 96px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.rank-hp span { color: #b6acd3; font-size: 9px; font-weight: 800; letter-spacing: .08em; }
+.rank-hp strong { color: var(--gold); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 16px; }
+.play-panel { padding: clamp(13px, 2.6vw, 22px); background: linear-gradient(145deg, rgb(29 25 52 / 97%), rgb(20 18 38 / 97%)); border: 1px solid var(--line); border-radius: 13px; box-shadow: var(--shadow); }
+.target-card { min-height: 92px; padding: 15px 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #31283e; background: linear-gradient(145deg, #f4e6bf, #dcc18c); border: 1px solid #ffe4a4; border-radius: 10px; box-shadow: inset 0 0 0 4px rgb(255 255 255 / 19%), 0 9px 18px rgb(0 0 0 / 16%); }
+.card-kicker { margin: 0 0 2px; color: #89532d; font-size: 10px; font-weight: 850; letter-spacing: .08em; }
+.target-card h1 { margin: 0; color: #352942; font-size: clamp(18px, 2.8vw, 23px); line-height: 1.35; }
+.target-region { margin: 4px 0 0; color: #79684d; font-size: 10px; }
+.timeline-board { display: grid; grid-template-columns: minmax(0, 1fr) 26px minmax(0, 1fr); align-items: center; gap: 8px; margin: 15px 0 4px; }
+.timeline-slot { min-width: 0; }
+.slot-label { margin: 0 0 6px; color: #ddd7f2; font-size: 11px; font-weight: 800; }
+.slot-label span { color: var(--gold); }
+.slot-right .slot-label { text-align: right; }
+.slot-card { width: 100%; min-height: 65px; padding: 9px 10px; text-align: center; color: #b6aecb; background: #151327; border: 1px dashed rgb(195 180 235 / 32%); border-radius: 8px; cursor: pointer; transition: border-color .14s, background .14s; }
+.slot-card:hover:not(:disabled) { border-color: var(--gold); background: #201b36; }
+.slot-card:disabled { cursor: default; }
+.slot-card.slot-filled { color: #f5efff; background: linear-gradient(135deg, #493176, #2c244d); border: 1px solid #9274d8; font-weight: 700; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 5%); }
+.slot-placeholder { font-size: 11px; }
+.slot-event-title { display: block; font-size: 11px; line-height: 1.4; }
+.slot-event-date { display: block; margin-top: 3px; color: var(--gold); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
+.timeline-center { height: 42px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; }
+.center-dot { width: 8px; height: 8px; background: var(--gold); border: 2px solid #302650; border-radius: 50%; box-shadow: 0 0 11px rgb(241 200 78 / 65%); }
+.center-rule { flex: 1; width: 2px; margin: 2px 0; background: linear-gradient(var(--gold), #8067c2); }
+.placement-controls { margin: 5px 0 12px; }
+.placement-buttons { display: flex; justify-content: center; gap: 8px; }
+.place-button { min-height: 35px; padding: 0 13px; color: #e6ddff; background: #2a2344; border: 1px solid rgb(197 182 239 / 27%); border-radius: 7px; cursor: pointer; font-size: 11px; font-weight: 750; }
+.place-button:hover:not(:disabled) { background: #3a2c61; border-color: #9e85df; }
+.options-section { padding-top: 11px; border-top: 1px solid var(--line); }
+.options-heading { margin-bottom: 7px; display: flex; justify-content: space-between; align-items: baseline; }
+.options-heading h2 { margin: 0; color: #efebff; font-size: 14px; }
+.options-heading span { color: var(--muted); font-size: 10px; }
+.options-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.option-card { min-height: 56px; padding: 7px 9px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; text-align: left; color: #f4f0ff; background: #211c38; border: 1px solid rgb(197 182 239 / 16%); border-radius: 7px; cursor: pointer; transition: border-color .12s, background .12s, transform .12s; }
+.option-card:hover:not(:disabled) { border-color: #8f78d0; background: #2b2347; transform: translateY(-1px); }
+.option-card.is-selected { padding: 6px 8px; background: #3a2c5e; border: 2px solid var(--gold); box-shadow: 0 0 0 2px rgb(241 200 78 / 12%); }
+.option-card:disabled { cursor: default; }
+.option-title { font-size: 11px; font-weight: 680; line-height: 1.38; }
+.option-meta { color: #aaa4c0; font-size: 9px; }
+.option-date { margin-left: auto; color: var(--gold); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; font-weight: 800; }
+.option-main { width: 100%; display: flex; align-items: center; gap: 6px; }
+.answer-row { padding-top: 12px; display: flex; justify-content: flex-end; }
+.answer-button { min-width: 145px; }
+.answer-panel { margin-top: 17px; padding: 15px; background: #211b38; border: 1px solid var(--line); border-radius: 10px; }
+.answer-panel.is-correct { border-color: rgb(117 211 123 / 48%); }
+.answer-panel.is-wrong { border-color: rgb(230 77 90 / 54%); }
+.answer-head { display: flex; justify-content: space-between; align-items: center; gap: 15px; }
+.answer-head .eyebrow { margin: 0 0 2px; color: var(--lilac); font-size: 9px; font-weight: 850; letter-spacing: .1em; }
+.answer-panel.is-correct .answer-head .eyebrow { color: var(--green); }
+.answer-panel.is-wrong .answer-head .eyebrow { color: #ff7c86; }
+.answer-head h2 { margin: 0 0 3px; color: #f3eeff; font-size: 17px; }
+.answer-head p:last-child { margin: 0; color: #b6aecb; font-size: 11px; }
+.round-points { min-width: 70px; text-align: right; color: var(--gold); }
+.round-points strong { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 27px; }
+.round-points span { margin-left: 3px; font-size: 11px; }
+.answer-review { margin-top: 11px; border-top: 1px solid var(--line); }
+.review-row { min-height: 32px; padding: 5px 4px; display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; gap: 7px; align-items: center; border-bottom: 1px solid rgb(210 199 255 / 9%); }
+.review-row.is-target { color: #fff3c7; background: rgb(241 200 78 / 7%); font-weight: 750; }
+.review-row.is-chosen { color: #e0d4ff; font-weight: 650; }
+.review-role { color: #bb9cff; font-size: 9px; font-weight: 800; }
+.review-title { font-size: 10px; line-height: 1.35; }
+.review-date { white-space: nowrap; color: #e4ca86; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; font-weight: 700; }
+.answer-footer { padding-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.answer-footer p { margin: 0; color: #c9bde5; font-size: 11px; }
+.answer-footer .primary-button { min-height: 37px; padding: 0 13px; font-size: 11px; }
+
+.summary-screen { padding: 38px 0; display: grid; place-items: center; }
+.summary-panel { width: min(690px, 100%); padding: 26px; text-align: center; background: linear-gradient(145deg, #211c39, #17152b); border: 1px solid var(--line); border-radius: 15px; box-shadow: var(--shadow); }
+.summary-panel > h1 { margin: 0 0 13px; color: #f4f0ff; font-size: 24px; }
+.summary-label { margin: 0; color: var(--muted); font-size: 11px; }
+.summary-score { margin: 0; color: var(--gold); }
+.summary-score strong { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 50px; line-height: 1.2; }
+.summary-score span { margin-left: 4px; color: #e9dfc2; font-weight: 700; }
+.best-score { min-height: 19px; margin: 3px 0 14px; color: #c8bfde; font-size: 11px; }
+.round-summary { max-height: min(34vh, 260px); overflow: auto; margin: 0 0 14px; text-align: left; border: 1px solid var(--line); border-radius: 9px; }
+.round-summary-item + .round-summary-item { border-top: 1px solid var(--line); }
+.round-summary-item > summary { min-height: 45px; padding: 8px 11px; display: grid; grid-template-columns: 34px minmax(0, 1fr) 53px 54px; align-items: center; gap: 8px; list-style: none; cursor: pointer; }
+.round-summary-item > summary::-webkit-details-marker { display: none; }
+.round-summary-item > summary::after { position: absolute; top: calc(50% - 4px); right: 11px; width: 7px; height: 7px; content: ""; border-right: 1px solid #a99cd0; border-bottom: 1px solid #a99cd0; transform: rotate(45deg); }
+.round-summary-item[open] > summary::after { top: calc(50% - 2px); transform: rotate(225deg); }
+.round-summary-item > summary { position: relative; padding-right: 26px; }
+.summary-round-number { color: #b6a5e2; font-size: 10px; font-weight: 850; }
+.summary-round-target { overflow: hidden; color: #f4f0ff; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.summary-round-result { color: var(--muted); font-size: 10px; font-weight: 750; }
+.summary-round-result.is-correct { color: var(--green); }
+.summary-round-result.is-wrong { color: #ff8790; }
+.summary-round-score { color: var(--gold); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; font-weight: 800; text-align: right; }
+.round-summary-events { padding: 4px 11px 9px; background: rgb(10 9 22 / 36%); }
+.round-summary-event { min-height: 28px; display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: 7px; border-top: 1px solid rgb(210 199 255 / 7%); }
+.round-summary-role { color: #bd9fff; font-size: 9px; font-weight: 800; }
+.round-summary-title { color: #e9e5f5; font-size: 10px; }
+.round-summary-date { color: #dec77d; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9px; white-space: nowrap; }
+.summary-actions { margin-top: 11px; display: flex; justify-content: center; flex-wrap: wrap; gap: 9px; }
+.online-results { margin: 14px 0; padding: 13px; text-align: left; background: #19152d; border: 1px solid var(--line); border-radius: 9px; }
+.online-results h2 { margin: 0 0 5px; color: #f1ebff; font-size: 15px; }
+.online-results p { margin: 0 0 8px; color: var(--muted); font-size: 11px; }
+.toast { position: fixed; z-index: 20; left: 50%; bottom: 20px; max-width: calc(100vw - 32px); padding: 10px 15px; color: white; background: #38275e; border: 1px solid rgb(211 195 255 / 22%); border-radius: 9px; box-shadow: var(--shadow); font-size: 12px; opacity: 0; pointer-events: none; transform: translate(-50%, 10px); transition: opacity .18s, transform .18s; }
+.toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 1060px) {
+  .home-layout { grid-template-columns: 220px minmax(0, 1fr); gap: 16px; }
+  .home-mode-rail { grid-row: 1 / span 2; }
+  .home-stage { min-height: 350px; }
+  .stage-card { width: 112px; height: 150px; }
+  .home-tools { grid-column: 2; }
+  .scope-panel { padding: 14px; }
+  .scope-panel-heading { margin-bottom: 10px; }
+  .scope-picker { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+}
+
+@media (max-width: 720px) {
+  .site-header { height: 61px; padding: 0 14px; gap: 14px; }
+  .brand-name { font-size: 13px; }
+  .main-nav { margin-left: auto; gap: 0; }
+  .nav-link { min-width: auto; padding: 0 9px; font-size: 11px; }
+  .header-count { display: none; }
+  .screen, .home-screen { width: min(100% - 24px, 620px); }
+  .home-screen { padding: 12px 0 20px; }
+  .home-layout { min-height: 0; display: flex; flex-direction: column; align-items: stretch; gap: 11px; }
+  .home-mode-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; order: 1; }
+  .mode-card { min-height: 119px; padding: 13px; border-radius: 12px; }
+  .mode-card strong { font-size: clamp(18px, 4.8vw, 22px); }
+  .mode-tag { font-size: 8px; }
+  .home-stage { min-height: 226px; order: 2; }
+  .stage-orbit { width: 72%; }
+  .orbit-two { width: 55%; }
+  .stage-card { width: 82px; height: 112px; padding: 9px; border-radius: 8px; }
+  .stage-card::before { inset: 7px; border-radius: 5px; }
+  .stage-card-left { left: 14%; }
+  .stage-card-right { right: 14%; }
+  .home-tools { order: 3; }
+  .scope-panel { padding: 13px; border-radius: 11px; }
+  .scope-panel-heading h2 { font-size: 14px; }
+  .scope-picker { grid-template-columns: 1fr; gap: 5px; font-size: 10px; }
+  .scope-picker select { min-height: 42px; }
+  .online-panel { padding: 17px 13px; }
+  .online-mode-grid { gap: 8px; }
+  .online-mode-card { min-height: 104px; padding: 12px; }
+  .online-mode-card strong { font-size: 17px; }
+  .online-mode-card span { font-size: 9px; }
+  .room-actions { grid-template-columns: 1fr; gap: 11px; }
+  .game-screen { padding: 9px 0 23px; }
+  .game-toolbar { grid-template-columns: .8fr 1fr .8fr; }
+  .back-button { font-size: 11px; }
+  .score-chip { min-width: 77px; padding: 5px 7px; gap: 7px; }
+  .score-chip strong { font-size: 15px; }
+  .rank-battle-bar { flex-wrap: wrap; justify-content: center; padding: 8px; }
+  .rank-player { width: 100%; text-align: center; }
+  .rank-hp { min-width: 105px; }
+  .play-panel { padding: 11px 9px; }
+  .target-card { min-height: 86px; padding: 12px 9px; }
+  .timeline-board { grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1fr); gap: 5px; }
+  .slot-card { min-height: 64px; padding: 6px 4px; }
+  .slot-event-title { font-size: 10px; }
+  .options-grid { gap: 5px; }
+  .option-card { min-height: 61px; padding: 6px; }
+  .option-card.is-selected { padding: 5px; }
+  .option-title { font-size: 10px; }
+  .option-meta { font-size: 8px; }
+  .answer-button { min-width: 128px; }
+  .answer-panel { padding: 12px 8px; }
+  .review-row { grid-template-columns: 43px minmax(0, 1fr) auto; gap: 5px; }
+  .review-title, .review-date { font-size: 9px; }
+  .summary-screen { padding: 20px 0; }
+  .summary-panel { padding: 20px 12px; }
+  .round-summary-item > summary { grid-template-columns: 29px minmax(0, 1fr) 45px 45px; gap: 5px; padding-left: 8px; }
+  .round-summary-event { grid-template-columns: 38px minmax(0, 1fr) auto; gap: 4px; }
+  .round-summary-title { font-size: 9px; }
+  .round-summary-date { font-size: 8px; }
+}
+
+@media (max-width: 420px) {
+  .site-header { gap: 8px; }
+  .brand { gap: 6px; }
+  .brand-name { font-size: 11px; }
+  .main-nav { display: none; }
+  .home-stage { min-height: 190px; }
+  .home-mode-rail { gap: 6px; }
+  .mode-card { min-height: 108px; }
+  .mode-card strong { font-size: 17px; }
+  .summary-round-result { display: none; }
+  .round-summary-item > summary { grid-template-columns: 28px minmax(0, 1fr) 52px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}
+
+  </style>
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <div class="app-shell" id="top">
+    <header class="site-header">
+      <a class="brand" href="#top" id="brandHome" aria-label="ホームに戻る">
+        <span class="brand-name">はさめ！世界史年代<span>Guessr</span></span>
+      </a>
+      <nav class="main-nav" aria-label="ゲームモード">
+        <button class="nav-link is-active" id="navSolo" type="button">ひとりで</button>
+        <button class="nav-link" id="navMultiplayer" type="button">みんなで</button>
+      </nav>
+      <div class="header-count"><strong id="eventCount">299</strong><span>枚</span></div>
+    </header>
+
+    <main id="homeScreen" class="screen home-screen">
+      <div class="home-layout" id="homeLanding">
+        <h1 class="visually-hidden">はさめ！世界史年代Guessr</h1>
+        <aside class="home-mode-rail" aria-label="プレイモード">
+          <button class="mode-card mode-solo" id="startSolo" type="button">
+            <span class="mode-tag">SOLO</span><strong>ひとりで</strong>
+          </button>
+          <button class="mode-card mode-online" id="multiplayer" type="button">
+            <span class="mode-tag">MULTIPLAYER</span><strong>みんなで</strong>
+          </button>
+        </aside>
+
+        <section class="home-stage" aria-hidden="true">
+          <div class="stage-orbit orbit-one"></div>
+          <div class="stage-orbit orbit-two"></div>
+          <div class="stage-axis"></div>
+          <div class="stage-card stage-card-left"></div>
+          <div class="stage-card stage-card-center"></div>
+          <div class="stage-card stage-card-right"></div>
+        </section>
+
+        <aside class="home-tools">
+          <div class="scope-panel">
+            <div class="scope-panel-heading"><h2>出題範囲</h2></div>
+            <label class="scope-picker">
+              <span>時代・分野</span>
+              <select id="scopeSelect" aria-label="出題範囲">
+              <option value="all">すべての時代・分野</option>
+              <optgroup label="歴史総合">
+                <option value="modernization">近代化と私たち</option>
+                <option value="international-order">国際秩序の変化や大衆化と私たち</option>
+                <option value="globalization">グローバル化と私たち</option>
+              </optgroup>
+              <optgroup label="それ以前">
+                <option value="prehistory">先史・人類の歩み</option>
+                <option value="west-asia">西アジア・エジプト</option>
+                <option value="south-asia">南アジア</option>
+                <option value="east-asia">東アジア</option>
+                <option value="central-asia">中央アジア・内陸アジア</option>
+                <option value="southeast-asia">東南アジア</option>
+                <option value="islamic-world">イスラーム世界</option>
+                <option value="europe">ヨーロッパ</option>
+                <option value="americas">アメリカ大陸</option>
+                <option value="africa">アフリカ</option>
+              </optgroup>
+              </select>
+            </label>
+          </div>
+        </aside>
+      </div>
+
+      <section class="online-panel" id="onlinePanel" hidden>
+        <div class="online-heading">
+          <h2>みんなで</h2>
+          <button class="text-button" id="onlineBack" type="button">ホーム</button>
+        </div>
+        <label class="name-field">
+          <span>プレイヤー名</span>
+          <input id="playerName" maxlength="20" autocomplete="nickname">
+        </label>
+        <div class="online-mode-grid" id="onlineModeSelect">
+          <button class="online-mode-card" id="chooseCasual" type="button">
+            <strong>カジュアル</strong><span>ルーム対戦 · 最大8人</span>
+          </button>
+          <button class="online-mode-card" id="chooseRanked" type="button">
+            <strong>ランク</strong><span>ランダム対戦 · 1対1</span>
+          </button>
+        </div>
+
+        <section class="online-subpanel" id="casualSetup" hidden>
+          <button class="text-button subpanel-back" id="casualBack" type="button">← 戻る</button>
+          <h3>カジュアル</h3>
+          <div class="room-actions">
+            <button class="primary-button" id="createRoom" type="button">ルームを作る</button>
+            <div class="join-room-form">
+              <label for="roomCodeInput">ルームコード</label>
+              <input id="roomCodeInput" maxlength="6" autocapitalize="characters" placeholder="A1B2C3">
+              <button class="secondary-button" id="joinRoom" type="button">参加</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="online-subpanel" id="roomLobby" hidden>
+          <div class="room-title-row">
+            <strong class="room-code" id="roomCodeDisplay"></strong>
+            <button class="text-button" id="copyRoomCode" type="button">コピー</button>
+          </div>
+          <p class="room-status" id="roomStatus" aria-live="polite"></p>
+          <h3>参加者 <span id="roomPlayerCount"></span></h3>
+          <ul class="room-player-list" id="roomPlayerList"></ul>
+          <div class="room-controls">
+            <button class="secondary-button" id="toggleReady" type="button">準備完了</button>
+            <button class="primary-button" id="startRoom" type="button" hidden>開始</button>
+            <button class="text-button" id="leaveRoom" type="button">退出</button>
+          </div>
+        </section>
+
+        <section class="online-subpanel" id="rankedQueue" hidden>
+          <button class="text-button subpanel-back" id="rankedBack" type="button">← 戻る</button>
+          <h3>ランク</h3>
+          <p id="rankedStatus" class="room-status" aria-live="polite"></p>
+          <div class="room-controls">
+            <button class="primary-button" id="findRanked" type="button">対戦相手を探す</button>
+            <button class="secondary-button" id="cancelRanked" type="button" hidden>キャンセル</button>
+          </div>
+          <p class="rank-note" id="rankedRating"></p>
+        </section>
+      </section>
+    </main>
+
+    <main id="gameScreen" class="screen game-screen" hidden>
+      <div class="game-toolbar">
+        <button class="back-button" id="backHome" type="button">← ホーム</button>
+        <div class="round-info"><span class="round-label" id="modeLabel">ひとりで</span><span id="roundCounter">第1問 / 5</span></div>
+        <div class="score-chip"><span>合計</span><strong id="totalScore">0</strong></div>
+      </div>
+      <div class="round-progress" id="roundProgress" role="progressbar" aria-label="ゲーム進行" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="rank-battle-bar" id="rankBattleBar" hidden>
+        <span class="rank-player" id="rankOpponentName">対戦相手</span>
+        <span class="rank-hp"><span>YOU</span><strong id="ownHp">5000</strong></span>
+        <span class="rank-hp"><span>OPPONENT</span><strong id="opponentHp">5000</strong></span>
+      </div>
+
+      <section class="play-panel">
+        <article class="target-card" aria-live="polite">
+          <p class="card-kicker">お題</p>
+          <h1 id="targetTitle"></h1>
+          <p class="target-region" id="targetRegion"></p>
+        </article>
+
+        <div class="timeline-board">
+          <div class="timeline-slot slot-left">
+            <p class="slot-label"><span aria-hidden="true">←</span> 前</p>
+            <button class="slot-card" id="leftSlot" type="button" aria-label="左の札">
+              <span class="slot-placeholder">札を置く</span>
+            </button>
+          </div>
+          <div class="timeline-center" aria-hidden="true"><span class="center-dot"></span><span class="center-rule"></span><span class="center-dot"></span></div>
+          <div class="timeline-slot slot-right">
+            <p class="slot-label">後 <span aria-hidden="true">→</span></p>
+            <button class="slot-card" id="rightSlot" type="button" aria-label="右の札">
+              <span class="slot-placeholder">札を置く</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="placement-controls">
+          <p id="selectionHint" class="visually-hidden" aria-live="polite">候補を選んでください。</p>
+          <div class="placement-buttons">
+            <button class="place-button" id="putLeft" type="button" disabled>← 左に置く</button>
+            <button class="place-button" id="putRight" type="button" disabled>右に置く →</button>
+          </div>
+        </div>
+
+        <section class="options-section" aria-labelledby="optionsTitle">
+          <div class="options-heading"><h2 id="optionsTitle">候補</h2><span>10枚</span></div>
+          <div class="options-grid" id="optionsGrid"></div>
+        </section>
+
+        <div class="answer-row">
+          <button class="primary-button answer-button" id="submitAnswer" type="button" disabled>答え合わせ</button>
+        </div>
+
+        <section class="answer-panel" id="answerPanel" aria-live="polite" hidden>
+          <div class="answer-head">
+            <div><p class="eyebrow" id="answerEyebrow">結果</p><h2 id="answerTitle"></h2><p id="answerSummary"></p></div>
+            <div class="round-points"><strong id="roundPoints">0</strong><span>点</span></div>
+          </div>
+          <div class="answer-review" id="answerReview"></div>
+          <div class="answer-footer"><p id="gapNote"></p><button class="primary-button" id="nextRound" type="button">次へ →</button></div>
+        </section>
+      </section>
+    </main>
+
+    <main id="summaryScreen" class="screen summary-screen" hidden>
+      <section class="summary-panel">
+        <h1>結果</h1>
+        <p class="summary-label">合計</p>
+        <p class="summary-score"><strong id="finalScore">0</strong><span>点</span></p>
+        <p class="best-score" id="bestScore"></p>
+        <section class="round-summary" id="roundSummary" aria-label="ラウンド結果"></section>
+        <section class="online-results" id="onlineResults" hidden>
+          <h2 id="onlineResultTitle"></h2><p id="onlineResultText"></p><ul class="room-player-list" id="finalRoomPlayerList"></ul>
+        </section>
+        <div class="summary-actions">
+          <button class="primary-button" id="playAgain" type="button">もう一度</button>
+          <button class="secondary-button" id="summaryHome" type="button">ホーム</button>
+        </div>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+<script>window.HASAME_PREVIEW = true; window.HASAME_INLINE_EVENTS = [{"id":"act-union-1707","date":"1707-05-01","precision":"day","title":"イングランドとスコットランドが合同し、グレートブリテン王国が成立","region":"世界","unit":"B","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"modernization"},{"id":"newcomen-1712","date":"1712","precision":"year","title":"ニューコメンが蒸気機関を実用化","region":"世界","unit":"B","theme":"産業革命・技術","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"modernization"},{"id":"kyoho-reforms-1716","date":"1716","precision":"year","title":"徳川吉宗が享保の改革を始める","region":"日本","unit":"B","theme":"経済・社会変化","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"modernization"},{"id":"flying-shuttle-1733","date":"1733","precision":"year","title":"ジョン・ケイが飛び杼を発明","region":"世界","unit":"B","theme":"産業革命・技術","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"modernization"},{"id":"nadir-shah-delhi-1739","date":"1739-03-20","precision":"day","title":"ナーディル・シャーがデリーを略奪","region":"アジア","unit":"B","theme":"アジア諸地域","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"modernization"},{"id":"canton-system-1757","date":"1757","precision":"year","title":"清がヨーロッパ諸国との貿易を広州に限定","region":"アジア","unit":"B","theme":"交易・アジア経済","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"modernization"},{"id":"plassey-1757","date":"1757-06-23","precision":"day","title":"プラッシーの戦いでイギリス東インド会社が勝利","region":"アジア","unit":"B","theme":"帝国主義・アジア","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"modernization"},{"id":"paris-treaty-1763","date":"1763-02-10","precision":"day","title":"パリ条約で七年戦争が終結","region":"世界","unit":"B","theme":"国際秩序・交易","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"modernization"},{"id":"watt-patent-1769","date":"1769","precision":"year","title":"ワットが改良型蒸気機関の特許を取得","region":"世界","unit":"B","theme":"産業革命・技術","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"modernization"},{"id":"boston-tea-party-1773","date":"1773-12-16","precision":"day","title":"ボストン茶会事件が起こる","region":"世界","unit":"B","theme":"市民革命・国民国家","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"modernization"},{"id":"us-independence-1776","date":"1776-07-04","precision":"day","title":"アメリカ独立宣言","region":"世界","unit":"B","theme":"市民革命・国民国家","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"modernization"},{"id":"french-revolution-1789","date":"1789-07-14","precision":"day","title":"フランス革命が始まる","region":"世界","unit":"B","theme":"市民革命・国民国家","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"modernization"},{"id":"haitian-revolution-1791","date":"1791-08-22","precision":"day","title":"サン＝ドマングで奴隷反乱が始まる","region":"世界","unit":"B","theme":"市民革命・奴隷制","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"modernization"},{"id":"brumaire-1799","date":"1799-11-09","precision":"day","title":"ナポレオンがブリュメール18日のクーデタを起こす","region":"世界","unit":"B","theme":"市民革命・国民国家","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"modernization"},{"id":"haiti-independence-1804","date":"1804-01-01","precision":"day","title":"ハイチが独立を宣言","region":"世界","unit":"B","theme":"市民革命・奴隷制","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"modernization"},{"id":"vienna-congress-1815","date":"1815-06-09","precision":"day","title":"ウィーン会議の最終議定書が調印される","region":"世界","unit":"B","theme":"国際秩序","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"modernization"},{"id":"stockton-railway-1825","date":"1825-09-27","precision":"day","title":"ストックトン＝ダーリントン鉄道が開業","region":"世界","unit":"B","theme":"産業革命・交通","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"modernization"},{"id":"opium-war-1839","date":"1839","precision":"year","title":"アヘン戦争が始まる","region":"アジア","unit":"B","theme":"開港・世界市場","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"modernization"},{"id":"european-revolutions-1848","date":"1848","precision":"year","title":"ヨーロッパ各地で革命が広がる","region":"世界","unit":"B","theme":"市民革命・国民国家","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"modernization"},{"id":"perry-1853","date":"1853-07-08","precision":"day","title":"ペリーが浦賀に来航","region":"日本","unit":"B","theme":"日本の開国","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"modernization"},{"id":"kanagawa-treaty-1854","date":"1854-03-31","precision":"day","title":"日米和親条約が結ばれる","region":"日本","unit":"B","theme":"日本の開国","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"modernization"},{"id":"indian-rebellion-1857","date":"1857-05-10","precision":"day","title":"インド大反乱が起こる","region":"アジア","unit":"B","theme":"帝国主義・アジア","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"modernization"},{"id":"harris-treaty-1858","date":"1858-07-29","precision":"day","title":"日米修好通商条約が結ばれる","region":"日本","unit":"B","theme":"開港・世界市場","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"modernization"},{"id":"us-civil-war-1861","date":"1861-04-12","precision":"day","title":"アメリカ南北戦争が始まる","region":"世界","unit":"B","theme":"国民国家・奴隷制","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"modernization"},{"id":"meiji-restoration-1868","date":"1868-01-03","precision":"day","title":"明治新政府が成立","region":"日本","unit":"B","theme":"明治維新・国民国家","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"modernization"},{"id":"german-empire-1871","date":"1871-01-18","precision":"day","title":"ドイツ帝国が成立","region":"世界","unit":"B","theme":"国民国家","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"modernization"},{"id":"gakusei-1872","date":"1872-09-05","precision":"day","title":"日本で学制が公布される","region":"日本","unit":"B","theme":"教育・社会変化","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"modernization"},{"id":"telephone-patent-1876","date":"1876-03-07","precision":"day","title":"ベルが電話機の特許を取得","region":"世界","unit":"B","theme":"交通・通信","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"modernization"},{"id":"satsuma-rebellion-1877","date":"1877-02-15","precision":"day","title":"西南戦争が始まる","region":"日本","unit":"B","theme":"明治維新・社会変化","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"modernization"},{"id":"berlin-conference-1884","date":"1884-11-15","precision":"day","title":"ベルリン会議が始まる","region":"世界","unit":"B","theme":"帝国主義","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"modernization"},{"id":"indian-national-congress-1885","date":"1885-12-28","precision":"day","title":"インド国民会議が結成される","region":"アジア","unit":"B","theme":"民族運動","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"modernization"},{"id":"meiji-constitution-1889","date":"1889-02-11","precision":"day","title":"大日本帝国憲法が発布される","region":"日本","unit":"B","theme":"立憲体制・国民国家","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"modernization"},{"id":"sino-japanese-war-1894","date":"1894-08-01","precision":"day","title":"日清両国が宣戦布告","region":"日本・アジア","unit":"B","theme":"帝国主義・アジア","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"modernization"},{"id":"shimonoseki-1895","date":"1895-04-17","precision":"day","title":"下関条約が結ばれる","region":"日本・アジア","unit":"B","theme":"帝国主義・アジア","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"modernization"},{"id":"russo-japanese-war-1904","date":"1904-02-08","precision":"day","title":"日露戦争が始まる","region":"日本・アジア","unit":"B","theme":"帝国主義・アジア","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"modernization"},{"id":"bloody-sunday-1905","date":"1905-01-22","precision":"day","title":"ロシアで血の日曜日事件が起こる","region":"世界","unit":"B","theme":"革命・社会運動","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"modernization"},{"id":"portsmouth-1905","date":"1905-09-05","precision":"day","title":"ポーツマス条約が結ばれる","region":"日本・アジア","unit":"B","theme":"帝国主義・アジア","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"modernization"},{"id":"korea-annexation-1910","date":"1910-08-29","precision":"day","title":"日本が韓国を併合","region":"日本・アジア","unit":"B","theme":"帝国主義・アジア","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"modernization"},{"id":"xinhai-revolution-1911","date":"1911-10-10","precision":"day","title":"辛亥革命が始まる","region":"アジア","unit":"B","theme":"国民国家・アジア","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"modernization"},{"id":"wwi-1914","date":"1914-07-28","precision":"day","title":"第一次世界大戦が始まる","region":"世界","unit":"C","theme":"総力戦・国際秩序","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"international-order"},{"id":"us-wwi-entry-1917","date":"1917-04-06","precision":"day","title":"アメリカが第一次世界大戦に参戦","region":"世界","unit":"C","theme":"総力戦・国際秩序","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"international-order"},{"id":"russian-revolution-1917","date":"1917-11-07","precision":"day","title":"ロシアで十月革命が起こる","region":"世界","unit":"C","theme":"革命・国際秩序","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"international-order"},{"id":"rice-riots-1918","date":"1918-08-03","precision":"day","title":"日本で米騒動が広がる","region":"日本","unit":"C","theme":"大衆社会・社会運動","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"international-order"},{"id":"german-revolution-1918","date":"1918-11-09","precision":"day","title":"ドイツ革命が起こり、共和国が成立","region":"世界","unit":"C","theme":"革命・国際秩序","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"international-order"},{"id":"wwi-armistice-1918","date":"1918-11-11","precision":"day","title":"第一次世界大戦の停戦協定が成立","region":"世界","unit":"C","theme":"総力戦・国際秩序","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"international-order"},{"id":"may-fourth-1919","date":"1919-05-04","precision":"day","title":"中国で五・四運動が起こる","region":"アジア","unit":"C","theme":"民族運動","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"international-order"},{"id":"versailles-1919","date":"1919-06-28","precision":"day","title":"ヴェルサイユ条約が調印される","region":"世界","unit":"C","theme":"国際協調","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"international-order"},{"id":"league-nations-1920","date":"1920-01-10","precision":"day","title":"国際連盟規約が発効","region":"世界","unit":"C","theme":"国際協調","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"international-order"},{"id":"great-kanto-earthquake-1923","date":"1923-09-01","precision":"day","title":"関東大震災が起こる","region":"日本","unit":"C","theme":"社会・生活","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"international-order"},{"id":"universal-suffrage-1925","date":"1925","precision":"year","title":"日本で普通選挙法と治安維持法が成立","region":"日本","unit":"C","theme":"大衆社会・政治参加","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"international-order"},{"id":"great-depression-1929","date":"1929-10-24","precision":"day","title":"ニューヨーク株式市場の大暴落が起こる","region":"世界","unit":"C","theme":"経済危機","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"international-order"},{"id":"manchurian-incident-1931","date":"1931-09-18","precision":"day","title":"満州事変が起こる","region":"日本・アジア","unit":"C","theme":"国際協調の動揺","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"international-order"},{"id":"hitler-chancellor-1933","date":"1933-01-30","precision":"day","title":"ヒトラーがドイツ首相に就任","region":"世界","unit":"C","theme":"ファシズム","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"international-order"},{"id":"sino-japanese-war-1937","date":"1937-07-07","precision":"day","title":"盧溝橋事件が起こり、日中戦争が始まる","region":"日本・アジア","unit":"C","theme":"戦争・国際秩序","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"international-order"},{"id":"wwii-europe-1939","date":"1939-09-01","precision":"day","title":"ドイツがポーランドに侵攻し、ヨーロッパで第二次世界大戦が始まる","region":"世界","unit":"C","theme":"第二次世界大戦","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"international-order"},{"id":"pearl-harbor-1941","date":"1941-12-08","precision":"day","title":"日本軍が真珠湾を攻撃","region":"日本・世界","unit":"C","theme":"第二次世界大戦","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"international-order"},{"id":"hiroshima-1945","date":"1945-08-06","precision":"day","title":"広島に原子爆弾が投下される","region":"日本","unit":"C","theme":"第二次世界大戦・核兵器","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"international-order"},{"id":"nagasaki-1945","date":"1945-08-09","precision":"day","title":"長崎に原子爆弾が投下される","region":"日本","unit":"C","theme":"第二次世界大戦・核兵器","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"international-order"},{"id":"japan-surrender-1945","date":"1945-09-02","precision":"day","title":"日本が降伏文書に調印","region":"日本・世界","unit":"C","theme":"第二次世界大戦・戦後秩序","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"international-order"},{"id":"un-charter-1945","date":"1945-10-24","precision":"day","title":"国際連合憲章が発効","region":"世界","unit":"C","theme":"戦後秩序","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"international-order"},{"id":"women-suffrage-japan-1945","date":"1945-12-17","precision":"day","title":"日本で女性参政権が認められる","region":"日本","unit":"C","theme":"戦後改革・政治参加","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"international-order"},{"id":"japan-constitution-1946","date":"1946-11-03","precision":"day","title":"日本国憲法が公布される","region":"日本","unit":"C","theme":"戦後改革","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"international-order"},{"id":"japan-constitution-effective-1947","date":"1947-05-03","precision":"day","title":"日本国憲法が施行される","region":"日本","unit":"C","theme":"戦後改革","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"international-order"},{"id":"india-independence-1947","date":"1947-08-15","precision":"day","title":"インドが独立","region":"アジア","unit":"D","theme":"脱植民地化","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"globalization"},{"id":"udhr-1948","date":"1948-12-10","precision":"day","title":"世界人権宣言が採択される","region":"世界","unit":"D","theme":"国際秩序・人権","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"globalization"},{"id":"prc-1949","date":"1949-10-01","precision":"day","title":"中華人民共和国が成立","region":"アジア","unit":"D","theme":"冷戦・アジア","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"globalization"},{"id":"korean-war-1950","date":"1950-06-25","precision":"day","title":"朝鮮戦争が始まる","region":"アジア","unit":"D","theme":"冷戦・地域紛争","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"globalization"},{"id":"san-francisco-treaty-1951","date":"1951-09-08","precision":"day","title":"サンフランシスコ平和条約が調印される","region":"日本・世界","unit":"D","theme":"戦後秩序・日本の独立","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"globalization"},{"id":"bandung-1955","date":"1955-04-18","precision":"day","title":"アジア・アフリカ会議が開かれる","region":"アジア・アフリカ","unit":"D","theme":"脱植民地化","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"globalization"},{"id":"suez-crisis-1956","date":"1956-10-29","precision":"day","title":"第二次中東戦争が始まる","region":"西アジア","unit":"D","theme":"冷戦・地域紛争","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"globalization"},{"id":"japan-un-1956","date":"1956-12-18","precision":"day","title":"日本が国際連合に加盟","region":"日本・世界","unit":"D","theme":"戦後秩序","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"globalization"},{"id":"rome-treaty-1957","date":"1957-03-25","precision":"day","title":"ローマ条約が調印される","region":"世界","unit":"D","theme":"地域統合","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"globalization"},{"id":"cuban-revolution-1959","date":"1959-01-01","precision":"day","title":"キューバ革命が成功","region":"世界","unit":"D","theme":"冷戦・地域紛争","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"globalization"},{"id":"congo-independence-1960","date":"1960-06-30","precision":"day","title":"コンゴ（レオポルドヴィル）が独立","region":"アフリカ","unit":"D","theme":"脱植民地化","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"globalization"},{"id":"income-doubling-plan-1960","date":"1960-12-27","precision":"day","title":"日本政府が国民所得倍増計画を決定","region":"日本","unit":"D","theme":"経済成長・生活変化","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"globalization"},{"id":"cuban-missile-crisis-1962","date":"1962-10-22","precision":"day","title":"キューバ危機を受け、ケネディ大統領が海上封鎖を発表","region":"世界","unit":"D","theme":"冷戦・核兵器","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"globalization"},{"id":"tokyo-olympics-1964","date":"1964-10-10","precision":"day","title":"東京オリンピックが開幕","region":"日本・世界","unit":"D","theme":"高度経済成長・大衆社会","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"globalization"},{"id":"asean-1967","date":"1967-08-08","precision":"day","title":"東南アジア諸国連合（ASEAN）が発足","region":"アジア","unit":"D","theme":"地域統合","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"globalization"},{"id":"npt-1968","date":"1968-07-01","precision":"day","title":"核兵器不拡散条約が調印される","region":"世界","unit":"D","theme":"冷戦・核兵器","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"globalization"},{"id":"apollo-11-1969","date":"1969-07-20","precision":"day","title":"アポロ11号が月面に着陸","region":"世界","unit":"D","theme":"科学技術","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"globalization"},{"id":"nixon-shock-1971","date":"1971-08-15","precision":"day","title":"ニクソン大統領がドルと金の交換停止を発表","region":"世界","unit":"D","theme":"世界経済","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"globalization"},{"id":"yom-kippur-war-1973","date":"1973-10-06","precision":"day","title":"第四次中東戦争が始まる","region":"西アジア","unit":"D","theme":"冷戦・地域紛争","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"globalization"},{"id":"oil-crisis-1973","date":"1973-10-17","precision":"day","title":"第一次石油危機が始まる","region":"世界","unit":"D","theme":"資源・エネルギー","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"globalization"},{"id":"saigon-fall-1975","date":"1975-04-30","precision":"day","title":"サイゴンが陥落し、ベトナム戦争が終結","region":"アジア","unit":"D","theme":"冷戦・地域紛争","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"globalization"},{"id":"iranian-revolution-1979","date":"1979-02-11","precision":"day","title":"イラン革命が成功","region":"西アジア","unit":"D","theme":"冷戦・地域紛争","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"globalization"},{"id":"plaza-accord-1985","date":"1985-09-22","precision":"day","title":"プラザ合意が成立","region":"世界","unit":"D","theme":"世界経済","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"globalization"},{"id":"chernobyl-1986","date":"1986-04-26","precision":"day","title":"チェルノブイリ原子力発電所事故が起こる","region":"ヨーロッパ","unit":"D","theme":"科学技術・環境","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"globalization"},{"id":"berlin-wall-1989","date":"1989-11-09","precision":"day","title":"ベルリンの壁が開放","region":"ヨーロッパ","unit":"D","theme":"冷戦終結","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"globalization"},{"id":"german-reunification-1990","date":"1990-10-03","precision":"day","title":"東西ドイツが統一","region":"ヨーロッパ","unit":"D","theme":"冷戦終結","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"globalization"},{"id":"world-wide-web-1991","date":"1991-08-06","precision":"day","title":"ワールド・ワイド・ウェブが一般公開","region":"世界","unit":"D","theme":"情報通信技術","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"globalization"},{"id":"soviet-dissolution-1991","date":"1991-12-26","precision":"day","title":"ソビエト連邦が消滅","region":"世界","unit":"D","theme":"冷戦終結","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"globalization"},{"id":"maastricht-1992","date":"1992-02-07","precision":"day","title":"マーストリヒト条約が調印される","region":"ヨーロッパ","unit":"D","theme":"地域統合","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"globalization"},{"id":"wto-1995","date":"1995-01-01","precision":"day","title":"世界貿易機関（WTO）が発足","region":"世界","unit":"D","theme":"世界経済","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"globalization"},{"id":"asian-financial-crisis-1997","date":"1997-07-02","precision":"day","title":"アジア通貨危機が始まる","region":"アジア","unit":"D","theme":"世界経済","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"globalization"},{"id":"september-11-2001","date":"2001-09-11","precision":"day","title":"アメリカで同時多発テロが起こる","region":"世界","unit":"D","theme":"冷戦後の国際秩序","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"globalization"},{"id":"china-wto-2001","date":"2001-12-11","precision":"day","title":"中国が世界貿易機関（WTO）に加盟","region":"アジア","unit":"D","theme":"世界経済","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"globalization"},{"id":"financial-crisis-2008","date":"2008-09-15","precision":"day","title":"リーマン・ブラザーズが経営破綻","region":"世界","unit":"D","theme":"世界経済","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"globalization"},{"id":"tohoku-earthquake-2011","date":"2011-03-11","precision":"day","title":"東日本大震災が発生","region":"日本","unit":"D","theme":"社会・エネルギー","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"globalization"},{"id":"paris-agreement-2015","date":"2015-12-12","precision":"day","title":"パリ協定が採択される","region":"世界","unit":"D","theme":"地球環境","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"globalization"},{"id":"covid-pandemic-2020","date":"2020-03-11","precision":"day","title":"WHOが新型コロナウイルス感染症をパンデミックと表明","region":"世界","unit":"D","theme":"感染症・グローバル化","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"globalization"},{"id":"ukraine-invasion-2022","date":"2022-02-24","precision":"day","title":"ロシアによるウクライナ全面侵攻が始まる","region":"ヨーロッパ","unit":"D","theme":"冷戦後の国際秩序","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","scope":"globalization"},{"id":"gaza-war-2023-10","date":"2023-10-07","precision":"day","title":"ハマスの攻撃を受け、イスラエルがガザ地区で軍事作戦を開始","region":"西アジア","unit":"D","scope":"globalization","theme":"紛争・国際秩序","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"bangladesh-government-change-2024","date":"2024-08-05","precision":"day","title":"バングラデシュでハシナ政権が崩壊","region":"南アジア","unit":"D","scope":"globalization","theme":"政治変動","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"nihon-hidankyo-nobel-2024","date":"2024-10-11","precision":"day","title":"日本被団協がノーベル平和賞に選ばれる","region":"日本","unit":"D","scope":"globalization","theme":"核兵器・国際運動","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"south-korea-martial-law-2024","date":"2024-12-03","precision":"day","title":"韓国で非常戒厳令が宣布され、短時間で解除される","region":"東アジア","unit":"D","scope":"globalization","theme":"政治変動","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"syria-assad-fall-2024","date":"2024-12-08","precision":"day","title":"シリアでアサド政権が崩壊する","region":"西アジア","unit":"D","scope":"globalization","theme":"政権交代・紛争","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"trump-inauguration-2025","date":"2025-01-20","precision":"day","title":"ドナルド・トランプが米大統領に就任する","region":"北アメリカ","unit":"D","scope":"globalization","theme":"国際秩序","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"israel-iran-strikes-2025-06","date":"2025-06-13","precision":"day","title":"イスラエルがイランへの大規模攻撃を開始する","region":"西アジア","unit":"D","scope":"globalization","theme":"紛争・核問題","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"us-iran-strikes-2025-06","date":"2025-06-22","precision":"day","title":"アメリカがイランの核関連施設を攻撃する","region":"西アジア","unit":"D","scope":"globalization","theme":"紛争・核問題","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"gaza-ceasefire-2025-10","date":"2025-10-10","precision":"day","title":"ガザ地区で停戦が発効する","region":"西アジア","unit":"D","scope":"globalization","theme":"紛争・外交","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"us-venezuela-operation-2026","date":"2026-01-03","precision":"day","title":"アメリカ軍がベネズエラで作戦を行い、マドゥロ大統領を拘束する","region":"南アメリカ","unit":"D","scope":"globalization","theme":"介入・国際秩序","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","sourceSecondary":"https://www.congress.gov/crs-product/IN12618"},{"id":"iran-war-2026-02","date":"2026-02-28","precision":"day","title":"アメリカとイスラエルがイランを攻撃し、イラン戦争が始まる","region":"西アジア","unit":"D","scope":"globalization","theme":"紛争・国際秩序","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","sourceSecondary":"https://www.reuters.com/business/aerospace-defense/israel-us-launch-strikes-iran-2026-02-28/"},{"id":"preh-bipedal-7000000","date":"-7000000","precision":"year","title":"人類の祖先に直立歩行が現れる","region":"アフリカ","scope":"prehistory","theme":"人類の進化","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"preh-ardipithecus-4500000","date":"-4500000","precision":"year","title":"ラミダス猿人が現れる","region":"アフリカ","scope":"prehistory","theme":"人類の進化","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"preh-australopithecus-4200000","date":"-4200000","precision":"year","title":"アウストラロピテクスが現れる","region":"アフリカ","scope":"prehistory","theme":"人類の進化","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"preh-old-stone-age-2500000","date":"-2500000","precision":"year","title":"旧石器時代が始まり、打製石器が使われる","region":"世界","scope":"prehistory","theme":"石器・技術","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"preh-homo-erectus-1900000","date":"-1900000","precision":"year","title":"ホモ・エレクトゥスが現れる","region":"アフリカ・アジア","scope":"prehistory","theme":"人類の進化","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"preh-java-man-1000000","date":"-1000000","precision":"year","title":"ジャワ原人が現れる","region":"東南アジア","scope":"prehistory","theme":"人類の進化","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"preh-heidelberg-600000","date":"-600000","precision":"year","title":"ハイデルベルク人が現れる","region":"アフリカ・ヨーロッパ","scope":"prehistory","theme":"人類の進化","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"preh-peking-man-500000","date":"-500000","precision":"year","title":"北京原人が周口店に現れる","region":"東アジア","scope":"prehistory","theme":"人類の進化","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"preh-homo-sapiens-200000","date":"-200000","precision":"year","title":"ホモ・サピエンスがアフリカに現れる","region":"アフリカ","scope":"prehistory","theme":"人類の進化","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"preh-human-dispersal-100000","date":"-100000","precision":"year","title":"現生人類がアフリカから各地へ広がる","region":"世界","scope":"prehistory","theme":"人類の移動","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"preh-cave-art-16000","date":"-16000","precision":"year","title":"アルタミラやラスコーなどの洞穴絵画が描かれる","region":"ヨーロッパ","scope":"prehistory","theme":"美術・文化","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"preh-beringia-12000","date":"-12000","precision":"year","title":"人類がベーリング地峡を通ってアメリカ大陸へ渡る","region":"アメリカ大陸","scope":"prehistory","theme":"人類の移動","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"preh-americas-stone-11500","date":"-11500","precision":"year","title":"アメリカ大陸に旧石器文化が広がる","region":"アメリカ大陸","scope":"prehistory","theme":"石器・技術","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"preh-neolithic-8000","date":"-8000","precision":"year","title":"農耕・牧畜が広がり新石器時代へ移る","region":"西アジア","scope":"prehistory","theme":"農耕・牧畜","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"preh-irrigation-6000","date":"-6000","precision":"year","title":"灌漑農業や金属器を用いる集落が発達する","region":"西アジア","scope":"prehistory","theme":"農耕・技術","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"west-fertile-crescent-7000","date":"-7000","precision":"year","title":"肥沃な三日月地帯に農耕が広がる","region":"西アジア","scope":"west-asia","theme":"農耕・文明","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"west-mesopotamia-cities-4000","date":"-4000","precision":"year","title":"ティグリス・ユーフラテス流域に都市文明が成立する","region":"西アジア","scope":"west-asia","theme":"都市・文明","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"west-egypt-formation-3000","date":"-3000","precision":"year","title":"エジプトの統一が進み古代文明が形成される","region":"エジプト","scope":"west-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"west-sumer-3000","date":"-3000","precision":"year","title":"シュメール人が都市国家を築く","region":"メソポタミア","scope":"west-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"west-old-kingdom-2650","date":"-2650","precision":"year","title":"エジプト古王国が始まる","region":"エジプト","scope":"west-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"west-pyramids-2530","date":"-2530","precision":"year","title":"クフ王らがピラミッドを造営する","region":"エジプト","scope":"west-asia","theme":"建築・文化","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"west-akkad-2300","date":"-2300","precision":"year","title":"サルゴン1世がメソポタミアを統一する","region":"メソポタミア","scope":"west-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"west-ur3-2100","date":"-2100","precision":"year","title":"ウル第3王朝が成立する","region":"メソポタミア","scope":"west-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"west-babylon1-1900","date":"-1900","precision":"year","title":"バビロン第1王朝が成立する","region":"メソポタミア","scope":"west-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"west-hammurabi-1792","date":"-1792","precision":"year","title":"ハンムラビ王が即位し法典を整備する","region":"メソポタミア","scope":"west-asia","theme":"法・統治","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"west-hittites-1680","date":"-1680","precision":"year","title":"ヒッタイトがアナトリアに国家を築き鉄器を用いる","region":"アナトリア","scope":"west-asia","theme":"国家形成・技術","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"west-egypt-new-kingdom-1542","date":"-1542","precision":"year","title":"エジプト新王国がヒクソスを退ける","region":"エジプト","scope":"west-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"west-kadesh-1286","date":"-1286","precision":"year","title":"カデシュの戦い後、エジプトとヒッタイトが講和する","region":"エジプト・アナトリア","scope":"west-asia","theme":"外交・戦争","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"west-phoenician-alphabet-1100","date":"-1100","precision":"year","title":"フェニキア人がアルファベットを実用化する","region":"東地中海","scope":"west-asia","theme":"文字・文化","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"west-assyria-732","date":"-732","precision":"year","title":"アッシリアがシリア・パレスチナへ進出する","region":"西アジア","scope":"west-asia","theme":"国家形成・戦争","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"west-assyria-babylon-729","date":"-729","precision":"year","title":"アッシリアがバビロンを征服しメソポタミアを統一する","region":"西アジア","scope":"west-asia","theme":"国家形成・戦争","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"west-israel-fall-722","date":"-722","precision":"year","title":"イスラエル王国がアッシリアに滅ぼされる","region":"西アジア","scope":"west-asia","theme":"国家形成・戦争","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"west-neo-babylon-586","date":"-586","precision":"year","title":"新バビロニアがエルサレムを攻略する","region":"西アジア","scope":"west-asia","theme":"国家形成・戦争","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"west-persia-babylon-539","date":"-539","precision":"year","title":"アケメネス朝ペルシアがバビロンを征服する","region":"西アジア","scope":"west-asia","theme":"国家形成・戦争","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"west-persia-egypt-525","date":"-525","precision":"year","title":"アケメネス朝ペルシアがエジプトを征服する","region":"エジプト","scope":"west-asia","theme":"国家形成・戦争","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"west-persia-fall-330","date":"-330","precision":"year","title":"アレクサンドロスがペルシア帝国を滅ぼす","region":"西アジア","scope":"west-asia","theme":"国家形成・戦争","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"west-sasanian-226","date":"226","precision":"year","title":"アルダシール1世がササン朝を建てる","region":"イラン","scope":"west-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"south-indus-2500","date":"-2500","precision":"year","title":"インダス川流域に都市文明が栄える","region":"南アジア","scope":"south-asia","theme":"都市・文明","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"south-aryans-1500","date":"-1500","precision":"year","title":"アーリヤ人がパンジャーブ地方へ移動する","region":"南アジア","scope":"south-asia","theme":"人々の移動","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"south-ganges-1000","date":"-1000","precision":"year","title":"アーリヤ人がガンジス川流域へ進出する","region":"南アジア","scope":"south-asia","theme":"人々の移動","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"south-varna-800","date":"-800","precision":"year","title":"インドでヴァルナ制が形づくられる","region":"南アジア","scope":"south-asia","theme":"社会・制度","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"south-buddhism-563","date":"-563","precision":"year","title":"ガウタマ・シッダールタが仏教を興す","region":"南アジア","scope":"south-asia","theme":"宗教","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"south-alexander-327","date":"-327","precision":"year","title":"アレクサンドロス軍がインド北西部へ進出する","region":"南アジア","scope":"south-asia","theme":"戦争・交流","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"south-maurya-317","date":"-317","precision":"year","title":"チャンドラグプタがマウリヤ朝を建てる","region":"南アジア","scope":"south-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"south-ashoka-268","date":"-268","precision":"year","title":"アショーカ王が即位し仏教を保護する","region":"南アジア","scope":"south-asia","theme":"国家・宗教","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"south-maurya-fall-185","date":"-185","precision":"year","title":"マウリヤ朝が滅亡する","region":"南アジア","scope":"south-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"south-gupta-320","date":"320","precision":"year","title":"チャンドラグプタ1世がグプタ朝を創始する","region":"南アジア","scope":"south-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"south-harsha-606","date":"606","precision":"year","title":"ハルシャ王が北インドを統合する","region":"南アジア","scope":"south-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"south-sindh-712","date":"712","precision":"year","title":"アラブ勢力がシンド地方を征服する","region":"南アジア","scope":"south-asia","theme":"国家形成・交流","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"south-delhi-sultanate-1206","date":"1206","precision":"year","title":"デリー＝スルタン朝が成立する","region":"南アジア","scope":"south-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"south-mughal-1526","date":"1526","precision":"year","title":"バーブルがムガル帝国を建てる","region":"南アジア","scope":"south-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"south-akbar-1556","date":"1556","precision":"year","title":"アクバルがムガル皇帝に即位する","region":"南アジア","scope":"south-asia","theme":"国家・統治","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"east-yangtze-rice-8000","date":"-8000","precision":"year","title":"長江流域で稲作が始まる","region":"中国","scope":"east-asia","theme":"農耕・社会","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"east-yangshao-5000","date":"-5000","precision":"year","title":"黄河流域に仰韶文化が成立する","region":"中国","scope":"east-asia","theme":"文化・社会","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"east-liangzhu-3300","date":"-3300","precision":"year","title":"長江下流域に良渚文化が成立する","region":"中国","scope":"east-asia","theme":"文化・社会","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"east-longshan-3000","date":"-3000","precision":"year","title":"黄河流域に竜山文化が成立する","region":"中国","scope":"east-asia","theme":"文化・社会","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"east-shang-1600","date":"-1600","precision":"year","title":"殷（商）が成立し甲骨文字と青銅器が用いられる","region":"中国","scope":"east-asia","theme":"国家・文字","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"east-zhou-1024","date":"-1024","precision":"year","title":"周が殷を倒し中国を支配する","region":"中国","scope":"east-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"east-east-zhou-770","date":"-770","precision":"year","title":"周が東遷し春秋時代が始まる","region":"中国","scope":"east-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"east-warring-states-403","date":"-403","precision":"year","title":"韓・魏・趙が諸侯となり戦国時代が始まる","region":"中国","scope":"east-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"east-qin-unification-221","date":"-221","precision":"year","title":"秦の始皇帝が中国を統一する","region":"中国","scope":"east-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"east-han-202","date":"-202","precision":"year","title":"劉邦が漢を建てる","region":"中国","scope":"east-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"east-xin-9","date":"9","precision":"year","title":"王莽が新を建て漢を一時中断させる","region":"中国","scope":"east-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"east-eastern-han-25","date":"25","precision":"year","title":"光武帝が後漢を再興する","region":"中国","scope":"east-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"east-han-fall-220","date":"220","precision":"year","title":"後漢が滅び三国時代へ移る","region":"中国","scope":"east-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"east-sui-581","date":"581","precision":"year","title":"楊堅が隋を建てる","region":"中国","scope":"east-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"east-sui-unification-589","date":"589","precision":"year","title":"隋が南朝を滅ぼし中国を再統一する","region":"中国","scope":"east-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"east-tang-618","date":"618-05","precision":"month","title":"李淵が即位し唐が成立する","region":"中国","scope":"east-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"east-tang-fall-907","date":"907","precision":"year","title":"唐が滅亡する","region":"中国","scope":"east-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"east-song-960","date":"960","precision":"year","title":"趙匡胤が宋を建てる","region":"中国","scope":"east-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"east-yuan-1271","date":"1271","precision":"year","title":"フビライが国号を元と定める","region":"中国","scope":"east-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"east-ming-1368","date":"1368","precision":"year","title":"朱元璋が明を建てる","region":"中国","scope":"east-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"east-qing-beijing-1644","date":"1644","precision":"year","title":"清軍が北京に入り中国支配を進める","region":"中国","scope":"east-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"east-jomon-8000","date":"-8000","precision":"year","title":"日本列島で縄文文化が広がる","region":"日本","scope":"east-asia","theme":"文化・社会","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"east-yayoi-300","date":"-300","precision":"year","title":"日本列島で弥生文化が始まる","region":"日本","scope":"east-asia","theme":"農耕・社会","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"east-wa-nu-57","date":"57","precision":"year","title":"倭の使者が後漢へ赴き金印を受ける","region":"日本","scope":"east-asia","theme":"外交","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"east-himiko-239","date":"239","precision":"year","title":"卑弥呼が魏へ使節を送る","region":"日本","scope":"east-asia","theme":"外交・国家","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"east-buddhism-japan-538","date":"538","precision":"year","title":"百済から日本へ仏教が伝わる","region":"日本・朝鮮","scope":"east-asia","theme":"宗教・交流","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"east-taika-645","date":"645","precision":"year","title":"大化改新が始まり中央集権化が進む","region":"日本","scope":"east-asia","theme":"政治・制度","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"east-taiho-701","date":"701","precision":"year","title":"大宝律令が制定される","region":"日本","scope":"east-asia","theme":"法・制度","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"east-heian-794","date":"794","precision":"year","title":"桓武天皇が平安京へ遷都する","region":"日本","scope":"east-asia","theme":"国家・都市","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"east-kamakura-1185","date":"1185","precision":"year","title":"鎌倉幕府の成立が進む","region":"日本","scope":"east-asia","theme":"国家・制度","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"east-muromachi-1336","date":"1336","precision":"year","title":"足利尊氏が室町幕府を開く","region":"日本","scope":"east-asia","theme":"国家・制度","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"east-onin-1467","date":"1467","precision":"year","title":"応仁の乱が始まる","region":"日本","scope":"east-asia","theme":"戦争","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"east-edo-1603","date":"1603-02-12","precision":"day","title":"徳川家康が江戸幕府を開く","region":"日本","scope":"east-asia","theme":"国家・制度","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"central-turkic-552","date":"552","precision":"year","title":"突厥が柔然を滅ぼして独立する","region":"中央アジア","scope":"central-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"central-hephthalites-559","date":"559","precision":"year","title":"ササン朝と突厥がエフタルを破る","region":"中央アジア","scope":"central-asia","theme":"戦争・外交","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"central-talas-751","date":"751-06","precision":"month","title":"唐軍とアッバース朝軍がタラス河畔で戦う","region":"中央アジア","scope":"central-asia","theme":"戦争・交流","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"central-uyghur-744","date":"744","precision":"year","title":"ウイグルが突厥第二帝国を滅ぼす","region":"中央アジア","scope":"central-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"central-uyghur-fall-840","date":"840","precision":"year","title":"ウイグルがキルギスに滅ぼされる","region":"中央アジア","scope":"central-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"central-seljuk-1038","date":"1038","precision":"year","title":"セルジューク朝が成立する","region":"中央アジア","scope":"central-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"central-mongol-unification-1204","date":"1204","precision":"year","title":"モンゴル諸部族の統一が進む","region":"中央アジア","scope":"central-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"central-mongol-1206","date":"1206","precision":"year","title":"チンギス・ハンが即位しモンゴル帝国が成立する","region":"中央アジア","scope":"central-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"central-mongol-conquest-1219","date":"1219","precision":"year","title":"モンゴル軍が中央アジアへ侵攻する","region":"中央アジア","scope":"central-asia","theme":"戦争","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"central-timurid-1370","date":"1370","precision":"year","title":"ティムールがサマルカンドを都にティムール朝を建てる","region":"中央アジア","scope":"central-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"central-timurid-india-1398","date":"1398","precision":"year","title":"ティムール軍がデリーへ侵攻する","region":"中央アジア・南アジア","scope":"central-asia","theme":"戦争","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"central-uzbek-1500","date":"1500","precision":"year","title":"ウズベク勢力が中央アジアで拡大する","region":"中央アジア","scope":"central-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"central-shaibani-1501","date":"1501","precision":"year","title":"シャイバーニー朝がマー・ワラー・アンナフルを支配する","region":"中央アジア","scope":"central-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"central-bukhara-1598","date":"1598","precision":"year","title":"ブハラ・ハン国が中央アジアで勢力を保つ","region":"中央アジア","scope":"central-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"seasia-funan-50","date":"50","precision":"year","title":"メコン川下流域に扶南が成立する","region":"東南アジア","scope":"southeast-asia","theme":"国家形成・交易","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"seasia-funan-trade-100","date":"100","precision":"year","title":"扶南の港市オケオを通じた広域交易が栄える","region":"東南アジア","scope":"southeast-asia","theme":"交易・交流","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"seasia-champa-192","date":"192","precision":"year","title":"ベトナム中部にチャンパが成立する","region":"東南アジア","scope":"southeast-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"seasia-srivijaya-650","date":"650","precision":"year","title":"スマトラ島を中心にシュリーヴィジャヤが栄える","region":"東南アジア","scope":"southeast-asia","theme":"国家形成・交易","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"seasia-srivijaya-671","date":"671","precision":"year","title":"唐の義浄がシュリーヴィジャヤを経てインドへ向かう","region":"東南アジア","scope":"southeast-asia","theme":"交易・交流","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"seasia-khmer-802","date":"802","precision":"year","title":"ジャヤヴァルマン2世がクメール王権を確立する","region":"東南アジア","scope":"southeast-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"seasia-pagan-849","date":"849","precision":"year","title":"ビルマにパガン王朝が成立する","region":"東南アジア","scope":"southeast-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"seasia-dai-viet-1010","date":"1010","precision":"year","title":"李朝がタンロンへ遷都する","region":"東南アジア","scope":"southeast-asia","theme":"国家・都市","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"seasia-angkor-wat-1125","date":"1125","precision":"year","title":"アンコール・ワットの造営が始まる","region":"東南アジア","scope":"southeast-asia","theme":"建築・宗教","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"seasia-singhasari-1222","date":"1222","precision":"year","title":"ジャワ島にシンガサリ王国が興る","region":"東南アジア","scope":"southeast-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"seasia-majapahit-1293","date":"1293","precision":"year","title":"ジャワ島にマジャパヒト王国が成立する","region":"東南アジア","scope":"southeast-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"seasia-ayutthaya-1351","date":"1351","precision":"year","title":"タイにアユタヤ朝が成立する","region":"東南アジア","scope":"southeast-asia","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"seasia-angkor-fall-1431","date":"1431","precision":"year","title":"アユタヤ朝がアンコールを占領する","region":"東南アジア","scope":"southeast-asia","theme":"戦争","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"seasia-malacca-1400","date":"1400","precision":"year","title":"マラッカ王国が成立し海上交易の拠点となる","region":"東南アジア","scope":"southeast-asia","theme":"国家形成・交易","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"seasia-portugal-malacca-1511","date":"1511","precision":"year","title":"ポルトガルがマラッカを占領する","region":"東南アジア","scope":"southeast-asia","theme":"交易・植民地","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"islam-muhammad-610","date":"610","precision":"year","title":"ムハンマドがイスラーム教を創始する","region":"西アジア","scope":"islamic-world","theme":"宗教","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"islam-hijra-622","date":"622-09-22","precision":"day","title":"ムハンマドがメディナへ移住しヒジュラが起こる","region":"西アジア","scope":"islamic-world","theme":"宗教・国家","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"islam-umayyad-661","date":"661","precision":"year","title":"ウマイヤ朝が成立する","region":"西アジア","scope":"islamic-world","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"islam-abbasid-750","date":"750-01","precision":"month","title":"アッバース朝が成立する","region":"西アジア","scope":"islamic-world","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"islam-baghdad-762","date":"762","precision":"year","title":"アッバース朝がバグダードを建設する","region":"イラク","scope":"islamic-world","theme":"都市・国家","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"islam-fatimids-909","date":"909","precision":"year","title":"ファーティマ朝が成立する","region":"北アフリカ","scope":"islamic-world","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"islam-seljuks-1055","date":"1055","precision":"year","title":"セルジューク軍がバグダードに入城する","region":"西アジア","scope":"islamic-world","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"islam-crusade-call-1095","date":"1095-11-27","precision":"day","title":"クレルモン宗教会議で十字軍派遣が決まる","region":"西アジア・ヨーロッパ","scope":"islamic-world","theme":"宗教・戦争","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"islam-crusade-start-1096","date":"1096-07-15","precision":"day","title":"第1回十字軍が出発する","region":"西アジア・ヨーロッパ","scope":"islamic-world","theme":"宗教・戦争","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"islam-saladin-1187","date":"1187","precision":"year","title":"サラーフッディーンがエルサレムを奪回する","region":"西アジア","scope":"islamic-world","theme":"戦争","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"islam-baghdad-fall-1258","date":"1258","precision":"year","title":"モンゴル軍がバグダードを攻略する","region":"イラク","scope":"islamic-world","theme":"戦争","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"islam-ottoman-1299","date":"1299","precision":"year","title":"オスマン朝が成立する","region":"アナトリア","scope":"islamic-world","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"islam-constantinople-1453","date":"1453","precision":"year","title":"オスマン帝国がコンスタンティノープルを占領する","region":"東地中海","scope":"islamic-world","theme":"国家形成・戦争","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"islam-safavid-1501","date":"1501","precision":"year","title":"イスマーイール1世がサファヴィー朝を建てる","region":"イラン","scope":"islamic-world","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"islam-ottoman-egypt-1517","date":"1517","precision":"year","title":"オスマン帝国がエジプトを征服する","region":"エジプト","scope":"islamic-world","theme":"国家形成・戦争","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"europe-polis-800","date":"-800","precision":"year","title":"ギリシアでポリスの形成が進む","region":"ヨーロッパ","scope":"europe","theme":"国家・社会","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"europe-olympics-776","date":"-776","precision":"year","title":"古代オリンピックが初めて開催される","region":"ヨーロッパ","scope":"europe","theme":"文化・交流","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"europe-rome-753","date":"-753-04-21","precision":"day","title":"ロムルスによるローマ建国（伝承）","region":"イタリア","scope":"europe","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"伝承"},{"id":"europe-athens-reforms-683","date":"-683","precision":"year","title":"アテネでアルコンの任期が一年となる","region":"ギリシア","scope":"europe","theme":"政治・制度","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"europe-solon-594","date":"-594","precision":"year","title":"ソロンがアテネの改革を行う","region":"ギリシア","scope":"europe","theme":"政治・制度","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"europe-cleisthenes-508","date":"-508","precision":"year","title":"クレイステネスの改革でアテネ民主政の基礎が築かれる","region":"ギリシア","scope":"europe","theme":"政治・制度","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"europe-marathon-490","date":"-490","precision":"year","title":"アテネ軍がマラトンの戦いでペルシア軍を破る","region":"ギリシア","scope":"europe","theme":"戦争","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"europe-plataea-479","date":"-479","precision":"year","title":"プラタイアの戦いでギリシア連合軍が勝利する","region":"ギリシア","scope":"europe","theme":"戦争","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"europe-peloponnesian-431","date":"-431","precision":"year","title":"アテネとスパルタのペロポネソス戦争が始まる","region":"ギリシア","scope":"europe","theme":"戦争","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"europe-chaeronea-338","date":"-338","precision":"year","title":"マケドニアがカイロネイアの戦いで勝利する","region":"ギリシア","scope":"europe","theme":"戦争","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"europe-alexander-334","date":"-334-05","precision":"month","title":"アレクサンドロスが東方遠征を始める","region":"マケドニア・西アジア","scope":"europe","theme":"戦争・交流","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"europe-alexander-death-323","date":"-323-06-10","precision":"day","title":"アレクサンドロス大王が死去する","region":"西アジア","scope":"europe","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"europe-rome-republic-509","date":"-509","precision":"year","title":"ローマ共和政が始まる","region":"イタリア","scope":"europe","theme":"政治・制度","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"europe-punic-264","date":"-264","precision":"year","title":"ローマとカルタゴのポエニ戦争が始まる","region":"地中海","scope":"europe","theme":"戦争","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"europe-caesar-49","date":"-49","precision":"year","title":"カエサルの内戦が始まる","region":"ローマ","scope":"europe","theme":"戦争・政治","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"europe-augustus-27","date":"-27","precision":"year","title":"アウグストゥスがローマ帝国の初代皇帝となる","region":"ローマ","scope":"europe","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"europe-milan-313","date":"313","precision":"year","title":"ミラノ勅令でキリスト教が公認される","region":"ローマ帝国","scope":"europe","theme":"宗教・法","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"europe-constantinople-330","date":"330","precision":"year","title":"コンスタンティノープルがローマ帝国の新都となる","region":"東地中海","scope":"europe","theme":"都市・国家","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"europe-division-395","date":"395","precision":"year","title":"ローマ帝国が東西に分かれる","region":"ヨーロッパ","scope":"europe","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"europe-west-rome-476","date":"476","precision":"year","title":"西ローマ帝国が滅亡する","region":"ヨーロッパ","scope":"europe","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"europe-charlemagne-800","date":"800-12-25","precision":"day","title":"カール大帝がローマ皇帝として戴冠する","region":"西ヨーロッパ","scope":"europe","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"europe-norman-1066","date":"1066","precision":"year","title":"ノルマン人がイングランドを征服する","region":"イングランド","scope":"europe","theme":"国家形成・戦争","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"europe-magna-carta-1215","date":"1215","precision":"year","title":"イングランド王がマグナ・カルタを認める","region":"イングランド","scope":"europe","theme":"法・制度","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"europe-black-death-1348","date":"1348","precision":"year","title":"黒死病がヨーロッパ全域へ広がる","region":"ヨーロッパ","scope":"europe","theme":"感染症・社会","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"europe-hundred-years-end-1453","date":"1453","precision":"year","title":"百年戦争が終結する","region":"西ヨーロッパ","scope":"europe","theme":"戦争","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"europe-renaissance-1450","date":"1450","precision":"year","title":"ルネサンスがヨーロッパ各地へ広がる","region":"ヨーロッパ","scope":"europe","theme":"文化・社会","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"europe-reformation-1517","date":"1517-10-31","precision":"day","title":"ルターが九十五か条の論題を発表する","region":"神聖ローマ帝国","scope":"europe","theme":"宗教改革","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"europe-thirty-years-1618","date":"1618","precision":"year","title":"三十年戦争が始まる","region":"ヨーロッパ","scope":"europe","theme":"戦争","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"europe-westphalia-1648","date":"1648","precision":"year","title":"ウェストファリア条約で三十年戦争が終わる","region":"ヨーロッパ","scope":"europe","theme":"外交・秩序","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"europe-glorious-1688","date":"1688","precision":"year","title":"イギリスで名誉革命が起こる","region":"イギリス","scope":"europe","theme":"政治・制度","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"americas-olmec-1200","date":"-1200","precision":"year","title":"メキシコ湾岸にオルメカ文明が栄える","region":"メソアメリカ","scope":"americas","theme":"文明","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"americas-chavin-1000","date":"-1000","precision":"year","title":"アンデス山地にチャビン文化が興る","region":"南アメリカ","scope":"americas","theme":"文明","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"americas-maya-200","date":"200","precision":"year","title":"マヤ文明が形成・発展する","region":"メソアメリカ","scope":"americas","theme":"文明","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"americas-teotihuacan-250","date":"250","precision":"year","title":"テオティワカンがメソアメリカの都市として栄える","region":"メソアメリカ","scope":"americas","theme":"都市・文明","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"americas-toltec-900","date":"900","precision":"year","title":"トルテカ文明がメキシコ高原で栄える","region":"メソアメリカ","scope":"americas","theme":"文明","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"americas-inca-1200","date":"1200","precision":"year","title":"アンデス地方でインカ勢力が形成される","region":"南アメリカ","scope":"americas","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"americas-tenochtitlan-1325","date":"1325","precision":"year","title":"アステカがテノチティトランを建設する","region":"メソアメリカ","scope":"americas","theme":"国家・都市","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"americas-inca-expansion-1438","date":"1438","precision":"year","title":"パチャクティがインカの勢力を広げる","region":"南アメリカ","scope":"americas","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"americas-columbus-1492","date":"1492-10-12","precision":"day","title":"コロンブスがカリブ海の島に到達する","region":"カリブ海","scope":"americas","theme":"大西洋交流","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"americas-cortes-1519","date":"1519-08","precision":"month","title":"コルテスがメキシコ遠征を始める","region":"メソアメリカ","scope":"americas","theme":"征服・交流","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"americas-aztec-fall-1521","date":"1521-08","precision":"month","title":"スペイン軍がアステカ王国を滅ぼす","region":"メソアメリカ","scope":"americas","theme":"征服・国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"americas-inca-fall-1533","date":"1533-11-15","precision":"day","title":"スペイン軍がインカ帝国を滅ぼす","region":"アンデス","scope":"americas","theme":"征服・国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"americas-jamestown-1607","date":"1607","precision":"year","title":"イングランド人がジェームズタウンを建設する","region":"北アメリカ","scope":"americas","theme":"植民地","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"americas-plymouth-1620","date":"1620","precision":"year","title":"イングランド人がプリマス植民地を築く","region":"北アメリカ","scope":"americas","theme":"植民地","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"africa-carthage-814","date":"-814","precision":"year","title":"フェニキア人がカルタゴを建設する","region":"北アフリカ","scope":"africa","theme":"国家・交易","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"africa-kush-meroe-540","date":"-540","precision":"year","title":"クシュ王国が都をメロエへ移す","region":"ナイル上流","scope":"africa","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"africa-axum-1","date":"1","precision":"year","title":"エチオピアにアクスム王国が成立する","region":"東アフリカ","scope":"africa","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"africa-meroe-fall-350","date":"350","precision":"year","title":"アクスム王国がメロエ王国を滅ぼす","region":"東アフリカ","scope":"africa","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"africa-ghana-700","date":"700","precision":"year","title":"西アフリカにガーナ王国が栄える","region":"西アフリカ","scope":"africa","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"africa-kanem-800","date":"800","precision":"year","title":"チャド湖周辺にカネム王国が成立する","region":"中央アフリカ","scope":"africa","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"africa-great-zimbabwe-1000","date":"1000","precision":"year","title":"グレート・ジンバブエの都市文化が栄える","region":"南部アフリカ","scope":"africa","theme":"都市・交易","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"africa-almoravid-1076","date":"1076","precision":"year","title":"ムラービト朝の勢力が西アフリカへ及ぶ","region":"西アフリカ","scope":"africa","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"africa-mali-1235","date":"1235","precision":"year","title":"スンジャータがマリ帝国を建てる","region":"西アフリカ","scope":"africa","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad","dateQualifier":"頃"},{"id":"africa-mansa-musa-1324","date":"1324","precision":"year","title":"マンサ・ムーサがメッカ巡礼を行う","region":"西アフリカ","scope":"africa","theme":"交易・交流","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"africa-songhai-1464","date":"1464","precision":"year","title":"ソンニ・アリがソンガイ帝国を拡大する","region":"西アフリカ","scope":"africa","theme":"国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"africa-portugal-east-africa-1498","date":"1498","precision":"year","title":"ポルトガル船が東アフリカ沿岸へ到達する","region":"東アフリカ","scope":"africa","theme":"交易・交流","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"africa-songhai-fall-1591","date":"1591","precision":"year","title":"モロッコ軍がソンガイ帝国を破る","region":"西アフリカ","scope":"africa","theme":"戦争・国家形成","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"},{"id":"africa-dutch-cape-1652","date":"1652","precision":"year","title":"オランダ東インド会社がケープに補給拠点を築く","region":"南部アフリカ","scope":"africa","theme":"交易・植民地","source":"https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"}];</script>
+<script>
+const ROUNDS_PER_GAME = 5;
+const CARDS_PER_SIDE = 5;
+const HIGH_SCORE_KEY = "hasame-sekainendai-high-score";
+const DISPLAY_NAME_KEY = "hasame-display-name";
+const SCOPE_LABELS = {
+  all: "すべての時代・分野",
+  modernization: "近代化と私たち",
+  "international-order": "国際秩序の変化や大衆化",
+  globalization: "グローバル化と私たち",
+  prehistory: "先史・人類の歩み",
+  "west-asia": "西アジア・エジプト",
+  "south-asia": "南アジア",
+  "east-asia": "東アジア",
+  "central-asia": "中央アジア・内陸アジア",
+  "southeast-asia": "東南アジア",
+  "islamic-world": "イスラーム世界",
+  europe: "ヨーロッパ",
+  americas: "アメリカ大陸",
+  africa: "アフリカ"
+};
+
+let events = [];
+let game = null;
+let supabaseClient = null;
+let currentUser = null;
+let onlineSession = null;
+let roomChannel = null;
+let rankedChannel = null;
+let queueTimer = null;
+let rankedProgressTimer = null;
+let toastTimer = null;
+let queueBusy = false;
+
+const el = {};
+document.addEventListener("DOMContentLoaded", initialize);
+
+async function initialize() {
+  [
+    "homeScreen", "homeLanding", "gameScreen", "summaryScreen", "onlinePanel", "onlineModeSelect", "casualSetup", "roomLobby",
+    "rankedQueue", "startSolo", "multiplayer", "navSolo", "navMultiplayer", "eventCount", "roundProgress", "roundSummary", "brandHome", "scopeSelect", "onlineBack",
+    "playerName", "chooseCasual", "chooseRanked", "casualBack", "createRoom", "roomCodeInput", "joinRoom",
+    "roomCodeDisplay", "copyRoomCode", "roomStatus", "roomPlayerCount", "roomPlayerList", "toggleReady",
+    "startRoom", "leaveRoom", "rankedBack", "rankedStatus", "findRanked", "cancelRanked", "rankedRating",
+    "backHome", "roundCounter", "modeLabel", "totalScore", "rankBattleBar", "rankOpponentName", "ownHp",
+    "opponentHp", "targetTitle", "targetRegion", "leftSlot", "rightSlot", "putLeft", "putRight",
+    "selectionHint", "optionsGrid", "submitAnswer", "answerPanel", "answerEyebrow", "answerTitle",
+    "answerSummary", "roundPoints", "answerReview", "gapNote", "nextRound", "finalScore", "bestScore",
+    "onlineResults", "onlineResultTitle", "onlineResultText", "finalRoomPlayerList", "playAgain",
+    "summaryHome", "toast"
+  ].forEach((id) => { el[id] = document.getElementById(id); });
+
+  bindEvents();
+  try {
+    const savedName = localStorage.getItem(DISPLAY_NAME_KEY);
+    if (savedName) el.playerName.value = savedName;
+  } catch {}
+
+  if (Array.isArray(window.HASAME_INLINE_EVENTS)) {
+    events = window.HASAME_INLINE_EVENTS.map(normalizeEvent);
+  } else {
+    try {
+      const response = await fetch("data/events.json");
+      if (!response.ok) throw new Error(`イベントデータを読み込めません (${response.status})`);
+      const rows = await response.json();
+      events = rows.map(normalizeEvent);
+      try {
+        const extra = await fetch("data/pre-modern-events.json");
+        if (extra.ok) events.push(...(await extra.json()).map(normalizeEvent));
+      } catch {}
+      if (events.length < CARDS_PER_SIDE * 2 + 1) throw new Error("イベントデータが足りません。");
+    } catch (error) {
+      showToast("イベントデータを読み込めません。ローカルサーバーから開いてください。");
+      console.error(error);
+    }
+  }
+
+  if (window.HASAME_PREVIEW) {
+    const availableScopes = new Set(events.map((event) => event.scope));
+    [...el.scopeSelect.options].forEach((option) => {
+      if (option.value !== "all" && !availableScopes.has(option.value)) {
+        option.disabled = true;
+        option.textContent += "（未収録）";
+      }
+    });
+  }
+  el.eventCount.textContent = events.length.toLocaleString("ja-JP");
+}
+
+function normalizeEvent(event) {
+  const match = String(event.date).match(/^(-?\d+)(?:-(\d{1,2})(?:-(\d{1,2}))?)?$/);
+  const year = Number(event.year ?? match?.[1] ?? 0);
+  const month = event.month ?? (match?.[2] ? Number(match[2]) : null);
+  const day = event.day ?? (match?.[3] ? Number(match[3]) : null);
+  return { ...event, year, month, day, scope: event.scope || scopeForYear(year, event.field) };
+}
+
+function scopeForYear(year, field) {
+  if (year < 1700) return field || "prehistory";
+  if (year < 1914) return "modernization";
+  if (year < 1947) return "international-order";
+  return "globalization";
+}
+
+function bindEvents() {
+  el.startSolo.addEventListener("click", () => startGame({ mode: "solo", scope: el.scopeSelect.value }));
+  el.navSolo.addEventListener("click", () => startGame({ mode: "solo", scope: el.scopeSelect.value }));
+  el.multiplayer.addEventListener("click", () => {
+    if (window.HASAME_PREVIEW) showToast("通信対戦はオンライン版で利用できます。");
+    else showOnlinePanel();
+  });
+  el.navMultiplayer.addEventListener("click", () => {
+    if (window.HASAME_PREVIEW) showToast("通信対戦はオンライン版で利用できます。");
+    else showOnlinePanel();
+  });
+  el.onlineBack.addEventListener("click", showHome);
+  el.chooseCasual.addEventListener("click", () => showOnlineSection("casualSetup"));
+  el.chooseRanked.addEventListener("click", () => showOnlineSection("rankedQueue"));
+  el.casualBack.addEventListener("click", () => showOnlineSection("onlineModeSelect"));
+  el.rankedBack.addEventListener("click", async () => {
+    if (queueTimer) await cancelRankedSearch();
+    showOnlineSection("onlineModeSelect");
+  });
+  el.createRoom.addEventListener("click", createRoom);
+  el.joinRoom.addEventListener("click", joinRoom);
+  el.copyRoomCode.addEventListener("click", copyRoomCode);
+  el.toggleReady.addEventListener("click", toggleReady);
+  el.startRoom.addEventListener("click", startRoom);
+  el.leaveRoom.addEventListener("click", leaveRoom);
+  el.findRanked.addEventListener("click", startRankedSearch);
+  el.cancelRanked.addEventListener("click", cancelRankedSearch);
+  el.playerName.addEventListener("change", saveDisplayName);
+  el.playerName.addEventListener("blur", saveDisplayName);
+
+  el.backHome.addEventListener("click", showHome);
+  el.brandHome.addEventListener("click", (event) => { event.preventDefault(); showHome(); });
+  el.summaryHome.addEventListener("click", showHome);
+  el.playAgain.addEventListener("click", () => startGame({ mode: "solo", scope: el.scopeSelect.value }));
+  el.putLeft.addEventListener("click", () => placeSelected("left"));
+  el.putRight.addEventListener("click", () => placeSelected("right"));
+  el.leftSlot.addEventListener("click", () => selectPlacedCard("left"));
+  el.rightSlot.addEventListener("click", () => selectPlacedCard("right"));
+  el.submitAnswer.addEventListener("click", submitAnswer);
+  el.nextRound.addEventListener("click", advanceRound);
+}
+
+function saveDisplayName() {
+  const name = el.playerName.value.trim().slice(0, 20);
+  el.playerName.value = name;
+  try { if (name) localStorage.setItem(DISPLAY_NAME_KEY, name); } catch {}
+}
+
+function playerName() {
+  saveDisplayName();
+  return el.playerName.value.trim();
+}
+
+function getSupabase() {
+  if (supabaseClient) return supabaseClient;
+  const config = window.HASAME_SUPABASE_CONFIG;
+  if (!config?.url || !config?.publishableKey) {
+    throw new Error("Supabase の URL と Publishable key が設定されていません。supabase-config.js を確認してください。");
+  }
+  if (!window.supabase?.createClient) throw new Error("Supabase クライアントを読み込めませんでした。");
+  supabaseClient = window.supabase.createClient(config.url, config.publishableKey);
+  return supabaseClient;
+}
+
+async function ensureAuthenticated() {
+  const client = getSupabase();
+  const { data: sessionData, error: sessionError } = await client.auth.getSession();
+  if (sessionError) throw sessionError;
+  if (sessionData.session?.user) {
+    currentUser = sessionData.session.user;
+    return currentUser;
+  }
+  const { data, error } = await client.auth.signInAnonymously();
+  if (error) {
+    if (/anonymous|disabled|signup/i.test(error.message)) {
+      throw new Error("Supabase の Auth 設定で Anonymous Sign-Ins を有効にしてください。");
+    }
+    throw error;
+  }
+  currentUser = data.user;
+  return currentUser;
+}
+
+function showOnlinePanel() {
+  el.homeScreen.hidden = false;
+  el.homeLanding.hidden = true;
+  el.gameScreen.hidden = true;
+  el.summaryScreen.hidden = true;
+  el.onlinePanel.hidden = false;
+  el.onlineModeSelect.hidden = false;
+  el.casualSetup.hidden = true;
+  el.roomLobby.hidden = true;
+  el.rankedQueue.hidden = true;
+  el.navSolo.classList.remove("is-active");
+  el.navMultiplayer.classList.add("is-active");
+  el.onlinePanel.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function showOnlineSection(id) {
+  el.onlineModeSelect.hidden = id !== "onlineModeSelect";
+  el.casualSetup.hidden = id !== "casualSetup";
+  el.roomLobby.hidden = id !== "roomLobby";
+  el.rankedQueue.hidden = id !== "rankedQueue";
+}
+
+function showScreen(screenId) {
+  ["homeScreen", "gameScreen", "summaryScreen"].forEach((id) => { el[id].hidden = id !== screenId; });
+  document.querySelector(".app-shell").classList.toggle("is-playing", screenId !== "homeScreen");
+}
+
+function showHome() {
+  if (queueTimer) cancelRankedSearch();
+  cleanupChannels();
+  onlineSession = null;
+  game = null;
+  el.onlinePanel.hidden = true;
+  el.homeLanding.hidden = false;
+  el.onlineModeSelect.hidden = false;
+  el.casualSetup.hidden = true;
+  el.roomLobby.hidden = true;
+  el.rankedQueue.hidden = true;
+  el.onlineResults.hidden = true;
+  el.rankBattleBar.hidden = true;
+  el.navSolo.classList.add("is-active");
+  el.navMultiplayer.classList.remove("is-active");
+  showScreen("homeScreen");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function showToast(message) {
+  if (!el.toast) return;
+  el.toast.textContent = message;
+  el.toast.classList.add("is-visible");
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => el.toast.classList.remove("is-visible"), 3600);
+}
+
+async function createRoom() {
+  try {
+    await ensureAuthenticated();
+    const name = requirePlayerName();
+    const { data, error } = await supabaseClient.rpc("hasame_create_room", { p_display_name: name });
+    if (error) throw error;
+    const row = firstRow(data);
+    onlineSession = { type: "casual", roomId: row.room_id, roomCode: row.room_code, isHost: true, startedGame: false };
+    await enterRoomLobby();
+  } catch (error) { showToast(readableError(error)); }
+}
+
+async function joinRoom() {
+  try {
+    await ensureAuthenticated();
+    const name = requirePlayerName();
+    const code = el.roomCodeInput.value.trim().toUpperCase();
+    if (code.length !== 6) throw new Error("6文字のルームコードを入力してください。");
+    const { data, error } = await supabaseClient.rpc("hasame_join_room", { p_code: code, p_display_name: name });
+    if (error) throw error;
+    const row = firstRow(data);
+    onlineSession = { type: "casual", roomId: row.room_id, roomCode: row.room_code, isHost: false, startedGame: false };
+    await enterRoomLobby();
+  } catch (error) { showToast(readableError(error)); }
+}
+
+function requirePlayerName() {
+  const name = playerName();
+  if (name.length < 1) throw new Error("プレイヤー名を入力してください。");
+  return name;
+}
+
+function firstRow(data) {
+  if (Array.isArray(data)) return data[0];
+  return data;
+}
+
+async function enterRoomLobby() {
+  showOnlineSection("roomLobby");
+  el.roomCodeDisplay.textContent = onlineSession.roomCode;
+  if (roomChannel) await getSupabase().removeChannel(roomChannel);
+  roomChannel = getSupabase()
+    .channel(`hasame-room-${onlineSession.roomId}`)
+    .on("postgres_changes", { event: "*", schema: "public", table: "hasame_rooms", filter: `id=eq.${onlineSession.roomId}` }, loadRoom)
+    .on("postgres_changes", { event: "*", schema: "public", table: "hasame_room_players", filter: `room_id=eq.${onlineSession.roomId}` }, loadRoom)
+    .subscribe();
+  await loadRoom();
+}
+
+async function loadRoom() {
+  if (!onlineSession?.roomId) return;
+  const roomResult = await getSupabase().from("hasame_rooms").select("*").eq("id", onlineSession.roomId).maybeSingle();
+  if (roomResult.error) { showToast(readableError(roomResult.error)); return; }
+  if (!roomResult.data) { el.roomStatus.textContent = "ルームが見つかりません。"; return; }
+  const playerResult = await getSupabase()
+    .from("hasame_room_players")
+    .select("room_id,user_id,display_name,is_host,is_ready,score,finished_at,joined_at")
+    .eq("room_id", onlineSession.roomId)
+    .order("joined_at");
+  if (playerResult.error) { showToast(readableError(playerResult.error)); return; }
+
+  const room = roomResult.data;
+  const players = playerResult.data || [];
+  onlineSession.room = room;
+  onlineSession.players = players;
+  onlineSession.isHost = room.host_user_id === currentUser.id;
+  el.roomCodeDisplay.textContent = room.code;
+  el.roomPlayerCount.textContent = `${players.length}/${room.max_players}人`;
+  el.roomStatus.textContent = room.status === "waiting" ? "参加者がそろったら、全員が準備完了を押してください。"
+    : room.status === "playing" ? "ゲーム進行中です。"
+    : "ゲーム終了。結果を表示しています。";
+  const list = players.map((player) => {
+    const row = document.createElement("li");
+    row.className = "room-player-row";
+    const name = document.createElement("span");
+    name.textContent = `${player.display_name}${player.is_host ? "（ホスト）" : ""}`;
+    const state = document.createElement("span");
+    state.className = `player-state${player.is_ready ? " is-ready" : ""}`;
+    state.textContent = player.finished_at ? `${player.score.toLocaleString("ja-JP")}点` : player.is_ready ? "準備完了" : "準備中";
+    row.append(name, state);
+    return row;
+  });
+  el.roomPlayerList.replaceChildren(...list);
+  const me = players.find((player) => player.user_id === currentUser.id);
+  el.toggleReady.textContent = me?.is_ready ? "準備を解除" : "準備完了";
+  el.toggleReady.hidden = room.status !== "waiting";
+  const allReady = players.length >= 2 && players.every((player) => player.is_ready);
+  el.startRoom.hidden = !onlineSession.isHost || room.status !== "waiting";
+  el.startRoom.disabled = !allReady;
+  el.leaveRoom.hidden = room.status !== "waiting";
+
+  if (room.status === "playing" && !onlineSession.startedGame) {
+    onlineSession.startedGame = true;
+    startGame({ mode: "casual", seed: room.id, scope: "all" });
+  } else if (room.status === "finished") {
+    renderCasualResults(players);
+  }
+}
+
+async function toggleReady() {
+  try {
+    const me = onlineSession?.players?.find((player) => player.user_id === currentUser.id);
+    const { error } = await getSupabase().rpc("hasame_set_room_ready", {
+      p_room_id: onlineSession.roomId,
+      p_ready: !me?.is_ready
+    });
+    if (error) throw error;
+    await loadRoom();
+  } catch (error) { showToast(readableError(error)); }
+}
+
+async function startRoom() {
+  try {
+    const { data, error } = await getSupabase().rpc("hasame_start_room", { p_room_id: onlineSession.roomId });
+    if (error) throw error;
+    if (!data) throw new Error("全員の準備が完了していません。");
+    await loadRoom();
+  } catch (error) { showToast(readableError(error)); }
+}
+
+async function leaveRoom() {
+  try {
+    const { error } = await getSupabase().rpc("hasame_leave_room", { p_room_id: onlineSession.roomId });
+    if (error) throw error;
+    cleanupChannels();
+    onlineSession = null;
+    showOnlineSection("casualSetup");
+  } catch (error) { showToast(readableError(error)); }
+}
+
+async function copyRoomCode() {
+  try {
+    await navigator.clipboard.writeText(onlineSession.roomCode);
+    showToast("ルームコードをコピーしました。");
+  } catch { showToast(`ルームコード：${onlineSession.roomCode}`); }
+}
+
+async function startRankedSearch() {
+  if (queueBusy) return;
+  try {
+    await ensureAuthenticated();
+    requirePlayerName();
+    queueBusy = true;
+    el.findRanked.hidden = true;
+    el.cancelRanked.hidden = false;
+    el.rankedStatus.textContent = "対戦相手を探しています。";
+    await pollRankedQueue();
+    if (queueBusy) {
+      if (queueTimer) window.clearInterval(queueTimer);
+      queueTimer = window.setInterval(pollRankedQueue, 4000);
+    }
+  } catch (error) {
+    queueBusy = false;
+    el.findRanked.hidden = false;
+    el.cancelRanked.hidden = true;
+    showToast(readableError(error));
+  }
+}
+
+async function pollRankedQueue() {
+  if (!queueBusy) return;
+  try {
+    const { data, error } = await getSupabase().rpc("hasame_join_ranked_queue", { p_display_name: requirePlayerName() });
+    if (error) throw error;
+    const row = firstRow(data);
+    el.rankedRating.textContent = `現在のレート：${row.own_rating ?? 1000}`;
+    if (row.queue_status === "matched" && row.match_id) {
+      queueBusy = false;
+      if (queueTimer) window.clearInterval(queueTimer);
+      queueTimer = null;
+      el.cancelRanked.hidden = true;
+      el.rankedStatus.textContent = `${row.opponent_name} さんとマッチしました。`;
+      await enterRankedMatch(row);
+    }
+  } catch (error) {
+    await cancelRankedSearch();
+    showToast(readableError(error));
+  }
+}
+
+async function cancelRankedSearch() {
+  queueBusy = false;
+  if (queueTimer) window.clearInterval(queueTimer);
+  queueTimer = null;
+  try {
+    if (supabaseClient && currentUser) await supabaseClient.rpc("hasame_leave_ranked_queue");
+  } catch {}
+  if (el.findRanked) el.findRanked.hidden = false;
+  if (el.cancelRanked) el.cancelRanked.hidden = true;
+  if (el.rankedStatus) el.rankedStatus.textContent = "検索を中止しました。";
+}
+
+async function enterRankedMatch(row) {
+  const { data: match, error } = await getSupabase().from("hasame_ranked_matches").select("*").eq("id", row.match_id).single();
+  if (error) throw error;
+  const opponentName = match.player_a_id === currentUser.id ? match.player_b_name : match.player_a_name;
+  onlineSession = {
+    type: "ranked",
+    matchId: match.id,
+    opponentName,
+    opponentRating: row.opponent_rating,
+    myRating: row.own_rating,
+    match,
+    startedGame: true
+  };
+  subscribeRankedMatch();
+  startGame({ mode: "ranked", seed: match.id, scope: "all" });
+}
+
+function subscribeRankedMatch() {
+  if (rankedChannel) getSupabase().removeChannel(rankedChannel);
+  rankedChannel = getSupabase()
+    .channel(`hasame-ranked-${onlineSession.matchId}`)
+    .on("postgres_changes", { event: "*", schema: "public", table: "hasame_ranked_matches", filter: `id=eq.${onlineSession.matchId}` }, refreshRankedMatch)
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "hasame_ranked_round_answers", filter: `match_id=eq.${onlineSession.matchId}` }, refreshRankedMatch)
+    .subscribe();
+}
+
+async function refreshRankedMatch() {
+  if (!onlineSession?.matchId || !game || game.mode !== "ranked") return;
+  const { data, error } = await getSupabase().from("hasame_ranked_matches").select("*").eq("id", onlineSession.matchId).single();
+  if (error || !data) return;
+  updateRankHud(data);
+  onlineSession.match = data;
+  game.matchStatus = data.status;
+  if (data.status === "completed" || data.current_round > game.roundNumber) {
+    await markRankedRoundResolved(data);
+  }
+}
+
+function updateRankHud(match) {
+  if (!el.rankBattleBar || !currentUser) return;
+  const amA = match.player_a_id === currentUser.id;
+  el.rankBattleBar.hidden = false;
+  el.rankOpponentName.textContent = onlineSession?.opponentName || "対戦相手";
+  el.ownHp.textContent = (amA ? match.hp_a : match.hp_b).toLocaleString("ja-JP");
+  el.opponentHp.textContent = (amA ? match.hp_b : match.hp_a).toLocaleString("ja-JP");
+}
+
+async function markRankedRoundResolved(match) {
+  if (!game || game.mode !== "ranked" || game.rankResolved) return;
+  game.rankResolved = true;
+  if (rankedProgressTimer) window.clearInterval(rankedProgressTimer);
+  rankedProgressTimer = null;
+  updateRankHud(match);
+  el.nextRound.disabled = false;
+  el.nextRound.textContent = match.status === "completed" || game.roundNumber >= ROUNDS_PER_GAME
+    ? "対戦結果を見る →" : "次の問題へ →";
+  const amA = match.player_a_id === currentUser.id;
+  const ownScore = amA ? match.score_a : match.score_b;
+  const opponentScore = amA ? match.score_b : match.score_a;
+  el.gapNote.textContent = `このラウンドの対戦が確定しました。HP あなた ${amA ? match.hp_a : match.hp_b} ／ 相手 ${amA ? match.hp_b : match.hp_a}。累計 ${ownScore} 対 ${opponentScore}。`;
+}
+
+async function submitRankedRound(points) {
+  if (!onlineSession?.matchId || !game || game.rankSubmitted) return;
+  game.rankSubmitted = true;
+  game.rankResolved = false;
+  el.nextRound.disabled = true;
+  el.nextRound.textContent = "相手の回答待ち…";
+  el.gapNote.textContent = "回答を送信しました。相手の回答を待っています。";
+  try {
+    const { data, error } = await getSupabase().rpc("hasame_submit_ranked_round", {
+      p_match_id: onlineSession.matchId,
+      p_round_number: game.roundNumber,
+      p_points: points,
+      p_left_event_id: game.left.id,
+      p_right_event_id: game.right.id,
+      p_correct: game.lastCorrect
+    });
+    if (error) throw error;
+    const row = firstRow(data);
+    if (row) {
+      game.matchStatus = row.match_status;
+      updateRankHud({
+        player_a_id: currentUser.id === onlineSession.match.player_a_id ? currentUser.id : onlineSession.match.player_a_id,
+        player_b_id: onlineSession.match.player_b_id,
+        hp_a: row.hp_a,
+        hp_b: row.hp_b,
+        score_a: row.score_a,
+        score_b: row.score_b
+      });
+      if (row.round_resolved) {
+        game.rankResolved = true;
+        el.nextRound.disabled = false;
+        el.nextRound.textContent = row.match_status === "completed" || game.roundNumber >= ROUNDS_PER_GAME
+          ? "対戦結果を見る →" : "次の問題へ →";
+        const amA = onlineSession.match.player_a_id === currentUser.id;
+        const ownHp = amA ? row.hp_a : row.hp_b;
+        const opponentHp = amA ? row.hp_b : row.hp_a;
+        el.gapNote.textContent = `このラウンドの対戦が確定しました。HP あなた ${ownHp} ／ 相手 ${opponentHp}。`;
+      }
+    }
+    if (!game.rankResolved) {
+      if (rankedProgressTimer) window.clearInterval(rankedProgressTimer);
+      rankedProgressTimer = window.setInterval(refreshRankedMatch, 2000);
+    }
+  } catch (error) {
+    game.rankSubmitted = false;
+    el.nextRound.disabled = false;
+    showToast(readableError(error));
+  }
+}
+
+function cleanupChannels() {
+  if (roomChannel && supabaseClient) supabaseClient.removeChannel(roomChannel);
+  if (rankedChannel && supabaseClient) supabaseClient.removeChannel(rankedChannel);
+  roomChannel = null;
+  rankedChannel = null;
+  if (rankedProgressTimer) window.clearInterval(rankedProgressTimer);
+  rankedProgressTimer = null;
+}
+
+function startGame({ mode = "solo", seed = null, scope = "all" } = {}) {
+  if (!events.length) {
+    showToast("イベントデータを読み込めません。ローカルサーバーから開いてください。");
+    return;
+  }
+  const pool = scope === "all" ? events : events.filter((event) => event.scope === scope);
+  const possible = pool.filter((target) => {
+    const beforeCount = pool.filter((event) => event.id !== target.id && canCompare(event, target) && eventTime(event) < eventTime(target)).length;
+    const afterCount = pool.filter((event) => event.id !== target.id && canCompare(event, target) && eventTime(event) > eventTime(target)).length;
+    return beforeCount >= CARDS_PER_SIDE && afterCount >= CARDS_PER_SIDE;
+  });
+  if (possible.length < ROUNDS_PER_GAME) {
+    showToast("この範囲の札がまだ足りません。別の範囲を選んでください。");
+    return;
+  }
+  game = {
+    mode, seed, scope, pool, possible,
+    roundNumber: 0, total: 0, usedTargets: [], current: null,
+    rounds: [],
+    left: null, right: null, selectedId: null, answered: false,
+    random: Math.random, rankResolved: false, rankSubmitted: false,
+    lastCorrect: false, matchStatus: onlineSession?.match?.status || null
+  };
+  el.totalScore.textContent = "0";
+  el.modeLabel.textContent = mode === "solo" ? "ひとりで"
+    : mode === "casual" ? "カジュアル"
+    : "ランク";
+  el.rankBattleBar.hidden = mode !== "ranked";
+  if (mode === "ranked" && onlineSession?.match) updateRankHud(onlineSession.match);
+  el.onlineResults.hidden = true;
+  showScreen("gameScreen");
+  createRound();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function createRound() {
+  const nextNumber = game.roundNumber + 1;
+  game.random = game.seed ? seededRandom(`${game.seed}:${nextNumber}`) : Math.random;
+  const target = chooseTarget();
+  if (!target) {
+    showToast("この範囲で出題できるお題がありません。");
+    showHome();
+    return;
+  }
+  const before = game.pool
+    .filter((event) => event.id !== target.id && canCompare(event, target) && eventTime(event) < eventTime(target))
+    .sort((a, b) => eventTime(b) - eventTime(a))
+    .slice(0, CARDS_PER_SIDE);
+  const after = game.pool
+    .filter((event) => event.id !== target.id && canCompare(event, target) && eventTime(event) > eventTime(target))
+    .sort((a, b) => eventTime(a) - eventTime(b))
+    .slice(0, CARDS_PER_SIDE);
+
+  game.roundNumber = nextNumber;
+  game.usedTargets.push(target.id);
+  game.current = { target, options: shuffle([...before, ...after], game.random), before, after };
+  game.left = null;
+  game.right = null;
+  game.selectedId = null;
+  game.answered = false;
+  game.rankResolved = false;
+  game.rankSubmitted = false;
+
+  el.roundCounter.textContent = `第${game.roundNumber}問 / ${ROUNDS_PER_GAME}`;
+  el.roundProgress.setAttribute("aria-valuenow", String(game.roundNumber));
+  [...el.roundProgress.children].forEach((segment, index) => {
+    segment.classList.toggle("is-done", index < game.roundNumber);
+    segment.classList.toggle("is-current", index === game.roundNumber - 1);
+  });
+  el.targetTitle.textContent = target.title;
+  el.targetRegion.textContent = `${target.region} ／ ${target.theme}`;
+  el.answerPanel.hidden = true;
+  el.submitAnswer.hidden = false;
+  el.submitAnswer.disabled = true;
+  el.nextRound.disabled = false;
+  el.nextRound.textContent = game.roundNumber === ROUNDS_PER_GAME ? "結果を見る →" : "次の問題へ →";
+  renderSlots();
+  renderOptions();
+  updatePlacementControls();
+}
+
+function chooseTarget() {
+  const unused = game.possible.filter((event) => !game.usedTargets.includes(event.id));
+  const pool = unused.length ? unused : game.possible;
+  return pool[Math.floor(game.random() * pool.length)];
+}
+
+function renderSlots() {
+  renderSlot(el.leftSlot, game.left, "左");
+  renderSlot(el.rightSlot, game.right, "右");
+  el.submitAnswer.disabled = game.answered || !game.left || !game.right;
+}
+
+function renderSlot(button, event, side) {
+  button.replaceChildren();
+  button.classList.toggle("slot-filled", Boolean(event));
+  button.disabled = game.answered;
+  if (!event) {
+    const placeholder = document.createElement("span");
+    placeholder.className = "slot-placeholder";
+    placeholder.textContent = "ここに置く";
+    button.append(placeholder);
+    button.setAttribute("aria-label", `${side}の札。選んだ候補をここに置きます`);
+    return;
+  }
+  const title = document.createElement("span");
+  title.className = "slot-event-title";
+  title.textContent = event.title;
+  button.append(title);
+  if (game.answered) {
+    const date = document.createElement("span");
+    date.className = "slot-event-date";
+    date.textContent = formatRevealDate(event, [game.current.target, ...game.current.options]);
+    button.append(date);
+  }
+  button.setAttribute("aria-label", `${side}の札：${event.title}${game.answered ? `、${formatRevealDate(event, [game.current.target, ...game.current.options])}` : ""}`);
+}
+
+function renderOptions() {
+  el.optionsGrid.replaceChildren();
+  game.current.options.forEach((event) => {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "option-card";
+    card.classList.toggle("is-selected", game.selectedId === event.id);
+    card.disabled = game.answered;
+    card.setAttribute("aria-pressed", String(game.selectedId === event.id));
+    const main = document.createElement("span");
+    main.className = "option-main";
+    const title = document.createElement("span");
+    title.className = "option-title";
+    title.textContent = event.title;
+    main.append(title);
+    if (game.answered) {
+      const date = document.createElement("span");
+      date.className = "option-date";
+      date.textContent = formatRevealDate(event, [game.current.target, ...game.current.options]);
+      main.append(date);
+    }
+    const meta = document.createElement("span");
+    meta.className = "option-meta";
+    meta.textContent = `${event.region} ・ ${event.theme}`;
+    card.append(main, meta);
+    card.addEventListener("click", () => {
+      if (game.answered) return;
+      game.selectedId = event.id;
+      renderOptions();
+      updatePlacementControls();
+    });
+    el.optionsGrid.append(card);
+  });
+}
+
+function placeSelected(side) {
+  if (!game || game.answered || !game.selectedId) return;
+  const event = game.current.options.find((item) => item.id === game.selectedId);
+  if (!event) return;
+  const otherSide = side === "left" ? "right" : "left";
+  if (game[otherSide]?.id === event.id) game[otherSide] = null;
+  game[side] = event;
+  game.selectedId = null;
+  renderSlots();
+  renderOptions();
+  updatePlacementControls();
+}
+
+function selectPlacedCard(side) {
+  if (!game || game.answered || !game[side]) return;
+  game.selectedId = game[side].id;
+  renderOptions();
+  updatePlacementControls();
+}
+
+function updatePlacementControls() {
+  const selected = game?.current.options.find((event) => event.id === game.selectedId);
+  el.putLeft.disabled = game?.answered || !selected;
+  el.putRight.disabled = game?.answered || !selected;
+  el.leftSlot.disabled = game?.answered;
+  el.rightSlot.disabled = game?.answered;
+  if (selected) el.selectionHint.textContent = `${selected.title}。左か右を選択`;
+  else if (game?.left && game?.right) el.selectionHint.textContent = "2枚を配置済み。答え合わせ";
+  else el.selectionHint.textContent = "候補の札を選択";
+  el.submitAnswer.disabled = game?.answered || !game?.left || !game?.right;
+}
+
+function submitAnswer() {
+  if (!game?.left || !game?.right || game.answered) return;
+  const { target, options } = game.current;
+  const correct = eventTime(game.left) < eventTime(target) && eventTime(target) < eventTime(game.right);
+  game.lastCorrect = correct;
+  const gap = eventTime(game.right) - eventTime(game.left);
+  const closestGap = eventTime(game.current.after[0]) - eventTime(game.current.before[0]);
+  const widestGap = eventTime(game.current.after.at(-1)) - eventTime(game.current.before.at(-1));
+  let points = 0;
+  if (correct) {
+    points = widestGap <= closestGap ? 1000 : Math.round(1000 * (widestGap - gap) / (widestGap - closestGap));
+    points = Math.max(0, Math.min(1000, points));
+  }
+
+  game.answered = true;
+  game.selectedId = null;
+  game.total += points;
+  game.rounds.push({
+    number: game.roundNumber, target, options: [...options], left: game.left, right: game.right,
+    points, correct, gap
+  });
+  el.totalScore.textContent = game.total.toLocaleString("ja-JP");
+  el.submitAnswer.hidden = true;
+  el.answerPanel.hidden = false;
+  el.answerPanel.classList.toggle("is-correct", correct);
+  el.answerPanel.classList.toggle("is-wrong", !correct);
+  el.answerEyebrow.textContent = correct ? "正解" : "不正解";
+  el.answerTitle.textContent = "正しい順序";
+  el.answerSummary.textContent = correct
+    ? `${formatRevealDate(game.left, [target, ...options])} の出来事 → お題 → ${formatRevealDate(game.right, [target, ...options])} の出来事`
+    : "";
+  el.roundPoints.textContent = points.toLocaleString("ja-JP");
+  el.gapNote.textContent = correct ? `間隔 約${formatInterval(gap)}` : "0点";
+
+  renderSlots();
+  renderOptions();
+  updatePlacementControls();
+  renderReview(target, options, game.left, game.right);
+  el.nextRound.textContent = game.roundNumber === ROUNDS_PER_GAME ? "結果を見る →" : "次の問題へ →";
+  el.answerPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+  if (game.mode === "ranked") submitRankedRound(points);
+}
+
+function renderReview(target, options, left, right) {
+  const entries = [target, ...options].sort((a, b) => eventTime(a) - eventTime(b));
+  el.answerReview.replaceChildren();
+  entries.forEach((event) => {
+    const row = document.createElement("div");
+    row.className = "review-row";
+    if (event.id === target.id) row.classList.add("is-target");
+    if (event.id === left.id || event.id === right.id) row.classList.add("is-chosen");
+    const role = document.createElement("span");
+    role.className = "review-role";
+    role.textContent = event.id === target.id ? "お題" : event.id === left.id ? "左の札" : event.id === right.id ? "右の札" : "候補";
+    const title = document.createElement("span");
+    title.className = "review-title";
+    title.textContent = event.title;
+    const date = document.createElement("time");
+    date.className = "review-date";
+    date.textContent = formatRevealDate(event, entries);
+    row.append(role, title, date);
+    el.answerReview.append(row);
+  });
+}
+
+async function advanceRound() {
+  if (!game.answered) return;
+  if (game.mode === "ranked" && !game.rankResolved) return;
+  if (game.mode === "ranked" && game.matchStatus === "completed") {
+    await finishGame();
+    return;
+  }
+  if (game.roundNumber >= ROUNDS_PER_GAME) {
+    await finishGame();
+    return;
+  }
+  createRound();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function finishGame() {
+  if (game.mode === "casual") await finishCasualGame();
+  if (game.mode === "ranked") await finishRankedGame();
+  el.finalScore.textContent = game.total.toLocaleString("ja-JP");
+  let previousBest = 0;
+  try { previousBest = Number(localStorage.getItem(HIGH_SCORE_KEY) || 0); } catch {}
+  const isNewRecord = game.total > previousBest;
+  const best = Math.max(previousBest, game.total);
+  try { localStorage.setItem(HIGH_SCORE_KEY, String(best)); } catch {}
+  el.bestScore.textContent = isNewRecord ? "新記録" : `最高記録 ${best.toLocaleString("ja-JP")}点`;
+  renderGameSummary();
+  showScreen("summaryScreen");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderGameSummary() {
+  el.roundSummary.replaceChildren();
+  game.rounds.forEach((round) => {
+    const details = document.createElement("details");
+    details.className = "round-summary-item";
+    const heading = document.createElement("summary");
+    const number = document.createElement("span");
+    number.className = "summary-round-number";
+    number.textContent = `R${round.number}`;
+    const target = document.createElement("strong");
+    target.className = "summary-round-target";
+    target.textContent = round.target.title;
+    const result = document.createElement("span");
+    result.className = `summary-round-result ${round.correct ? "is-correct" : "is-wrong"}`;
+    result.textContent = round.correct ? "正解" : "不正解";
+    const score = document.createElement("span");
+    score.className = "summary-round-score";
+    score.textContent = `${round.points.toLocaleString("ja-JP")}点`;
+    heading.append(number, target, result, score);
+
+    const eventsPanel = document.createElement("div");
+    eventsPanel.className = "round-summary-events";
+    const ordered = [round.target, ...round.options].sort((a, b) => eventTime(a) - eventTime(b));
+    ordered.forEach((event) => {
+      const row = document.createElement("div");
+      row.className = "round-summary-event";
+      const role = document.createElement("span");
+      role.className = "round-summary-role";
+      role.textContent = event.id === round.target.id ? "お題"
+        : event.id === round.left.id ? "左の札"
+        : event.id === round.right.id ? "右の札" : "";
+      const title = document.createElement("span");
+      title.className = "round-summary-title";
+      title.textContent = event.title;
+      const date = document.createElement("time");
+      date.className = "round-summary-date";
+      date.textContent = formatRevealDate(event, ordered);
+      row.append(role, title, date);
+      eventsPanel.append(row);
+    });
+    details.append(heading, eventsPanel);
+    el.roundSummary.append(details);
+  });
+}
+
+async function finishCasualGame() {
+  try {
+    const { error } = await getSupabase().rpc("hasame_submit_room_score", {
+      p_room_id: onlineSession.roomId,
+      p_score: game.total
+    });
+    if (error) throw error;
+    el.onlineResults.hidden = false;
+    el.onlineResultTitle.textContent = "ルームの結果";
+    el.onlineResultText.textContent = "得点を送信しました。他の参加者が終了すると順位が更新されます。";
+    await loadRoom();
+    renderCasualResults(onlineSession.players || []);
+  } catch (error) {
+    el.onlineResults.hidden = false;
+    el.onlineResultTitle.textContent = "結果の送信に失敗しました";
+    el.onlineResultText.textContent = readableError(error);
+  }
+}
+
+function renderCasualResults(players) {
+  if (!el.onlineResults || !onlineSession || onlineSession.type !== "casual") return;
+  el.onlineResults.hidden = false;
+  el.onlineResultTitle.textContent = "カジュアル結果";
+  const finished = players.filter((player) => player.finished_at).length;
+  el.onlineResultText.textContent = `${players.length}人中${finished}人が結果を送信しました。`;
+  const sorted = [...players].sort((a, b) => b.score - a.score);
+  const rows = sorted.map((player, index) => {
+    const li = document.createElement("li");
+    li.className = "room-player-row";
+    const name = document.createElement("span");
+    name.textContent = `${index + 1}位　${player.display_name}`;
+    const score = document.createElement("span");
+    score.className = "player-state";
+    score.textContent = player.finished_at ? `${player.score.toLocaleString("ja-JP")}点` : "プレイ中";
+    li.append(name, score);
+    return li;
+  });
+  el.finalRoomPlayerList.replaceChildren(...rows);
+}
+
+async function finishRankedGame() {
+  try {
+    const { data: match, error } = await getSupabase().from("hasame_ranked_matches").select("*").eq("id", onlineSession.matchId).single();
+    if (error) throw error;
+    onlineSession.match = match;
+    const { data: profile } = await getSupabase().from("hasame_ranked_profiles").select("rating").eq("user_id", currentUser.id).maybeSingle();
+    const amA = match.player_a_id === currentUser.id;
+    const ownHp = amA ? match.hp_a : match.hp_b;
+    const enemyHp = amA ? match.hp_b : match.hp_a;
+    const result = match.winner_user_id === currentUser.id ? "勝利"
+      : match.winner_user_id ? "敗北" : "引き分け";
+    el.onlineResults.hidden = false;
+    el.onlineResultTitle.textContent = `ランクマッチ：${result}`;
+    el.onlineResultText.textContent = `${onlineSession.opponentName} さんとの対戦。残りHP あなた ${ownHp} ／ 相手 ${enemyHp}。レート ${onlineSession.myRating ?? 1000} → ${profile?.rating ?? onlineSession.myRating ?? 1000}。`;
+  } catch (error) {
+    el.onlineResults.hidden = false;
+    el.onlineResultTitle.textContent = "ランク結果";
+    el.onlineResultText.textContent = readableError(error);
+  }
+}
+
+function canCompare(a, b) {
+  if (a.year !== b.year) return true;
+  if (a.month == null || b.month == null) return false;
+  if (a.month !== b.month) return true;
+  if (a.day == null || b.day == null) return false;
+  return a.day !== b.day;
+}
+
+function eventTime(event) {
+  if (event.sortValue != null) return Number(event.sortValue);
+  const year = Number(event.year);
+  if (event.month == null) return year + 0.5;
+  if (event.day == null) return year + ((event.month - 0.5) / 12);
+  const daysInMonth = new Date(Date.UTC(Math.abs(year), event.month, 0)).getUTCDate();
+  const dayFraction = ((event.month - 1) + ((event.day - 0.5) / daysInMonth)) / 12;
+  return year + dayFraction;
+}
+
+function formatYear(event) {
+  const base = event.year < 0 ? `紀元前${Math.abs(event.year)}年` : `${event.year}年`;
+  return event.dateQualifier ? `${base}${event.dateQualifier}` : base;
+}
+
+function formatRevealDate(event, context) {
+  const sameYear = context.filter((other) => other.id !== event.id && other.year === event.year);
+  if (!sameYear.length || event.month == null) return formatYear(event);
+  const sameMonth = sameYear.some((other) => other.month === event.month);
+  if (sameMonth && event.day != null) return `${formatYear(event)}${event.month}月${event.day}日`;
+  return `${formatYear(event)}${event.month}月`;
+}
+
+function formatInterval(value) {
+  const gap = Math.abs(value);
+  if (gap < 1 / 12) return `${Math.max(1, Math.round(gap * 365.2425))}日`;
+  if (gap < 1) return `${Math.max(1, Math.round(gap * 12))}か月`;
+  const rounded = Math.round(gap * 10) / 10;
+  return `${Number.isInteger(rounded) ? rounded : rounded.toFixed(1)}年`;
+}
+
+function shuffle(items, random = Math.random) {
+  const result = [...items];
+  for (let index = result.length - 1; index > 0; index -= 1) {
+    const other = Math.floor(random() * (index + 1));
+    [result[index], result[other]] = [result[other], result[index]];
+  }
+  return result;
+}
+
+function seededRandom(seedText) {
+  let state = 2166136261;
+  for (const char of String(seedText)) state = Math.imul(state ^ char.charCodeAt(0), 16777619) >>> 0;
+  return () => {
+    state += 0x6D2B79F5;
+    let x = state;
+    x = Math.imul(x ^ (x >>> 15), x | 1);
+    x ^= x + Math.imul(x ^ (x >>> 7), x | 61);
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function readableError(error) {
+  const message = String(error?.message || error || "通信に失敗しました。");
+  if (/Anonymous Sign-Ins/i.test(message)) return "Supabase Auth の Anonymous Sign-Ins を有効にしてください。";
+  if (/Failed to fetch|NetworkError/i.test(message)) return "ネットワークに接続できません。通信状態を確認してください。";
+  return message;
+}
+
+
+</script>
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100e20">
+  <meta name="description" content="歴史の出来事を前後にはさむ年代ゲーム。">
+  <title>はさめ！世界史年代Guessr</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="supabase-config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <div class="app-shell" id="top">
+    <header class="site-header">
+      <a class="brand" href="#top" id="brandHome" aria-label="ホームに戻る">
+        <span class="brand-name">はさめ！世界史年代<span>Guessr</span></span>
+      </a>
+      <nav class="main-nav" aria-label="ゲームモード">
+        <button class="nav-link is-active" id="navSolo" type="button">ひとりで</button>
+        <button class="nav-link" id="navMultiplayer" type="button">みんなで</button>
+      </nav>
+      <div class="header-count"><strong id="eventCount">299</strong><span>枚</span></div>
+    </header>
+
+    <main id="homeScreen" class="screen home-screen">
+      <div class="home-layout" id="homeLanding">
+        <h1 class="visually-hidden">はさめ！世界史年代Guessr</h1>
+        <aside class="home-mode-rail" aria-label="プレイモード">
+          <button class="mode-card mode-solo" id="startSolo" type="button">
+            <span class="mode-tag">SOLO</span><strong>ひとりで</strong>
+          </button>
+          <button class="mode-card mode-online" id="multiplayer" type="button">
+            <span class="mode-tag">MULTIPLAYER</span><strong>みんなで</strong>
+          </button>
+        </aside>
+
+        <section class="home-stage" aria-hidden="true">
+          <div class="stage-orbit orbit-one"></div>
+          <div class="stage-orbit orbit-two"></div>
+          <div class="stage-axis"></div>
+          <div class="stage-card stage-card-left"></div>
+          <div class="stage-card stage-card-center"></div>
+          <div class="stage-card stage-card-right"></div>
+        </section>
+
+        <aside class="home-tools">
+          <div class="scope-panel">
+            <div class="scope-panel-heading"><h2>出題範囲</h2></div>
+            <label class="scope-picker">
+              <span>時代・分野</span>
+              <select id="scopeSelect" aria-label="出題範囲">
+              <option value="all">すべての時代・分野</option>
+              <optgroup label="歴史総合">
+                <option value="modernization">近代化と私たち</option>
+                <option value="international-order">国際秩序の変化や大衆化と私たち</option>
+                <option value="globalization">グローバル化と私たち</option>
+              </optgroup>
+              <optgroup label="それ以前">
+                <option value="prehistory">先史・人類の歩み</option>
+                <option value="west-asia">西アジア・エジプト</option>
+                <option value="south-asia">南アジア</option>
+                <option value="east-asia">東アジア</option>
+                <option value="central-asia">中央アジア・内陸アジア</option>
+                <option value="southeast-asia">東南アジア</option>
+                <option value="islamic-world">イスラーム世界</option>
+                <option value="europe">ヨーロッパ</option>
+                <option value="americas">アメリカ大陸</option>
+                <option value="africa">アフリカ</option>
+              </optgroup>
+              </select>
+            </label>
+          </div>
+        </aside>
+      </div>
+
+      <section class="online-panel" id="onlinePanel" hidden>
+        <div class="online-heading">
+          <h2>みんなで</h2>
+          <button class="text-button" id="onlineBack" type="button">ホーム</button>
+        </div>
+        <label class="name-field">
+          <span>プレイヤー名</span>
+          <input id="playerName" maxlength="20" autocomplete="nickname">
+        </label>
+        <div class="online-mode-grid" id="onlineModeSelect">
+          <button class="online-mode-card" id="chooseCasual" type="button">
+            <strong>カジュアル</strong><span>ルーム対戦 · 最大8人</span>
+          </button>
+          <button class="online-mode-card" id="chooseRanked" type="button">
+            <strong>ランク</strong><span>ランダム対戦 · 1対1</span>
+          </button>
+        </div>
+
+        <section class="online-subpanel" id="casualSetup" hidden>
+          <button class="text-button subpanel-back" id="casualBack" type="button">← 戻る</button>
+          <h3>カジュアル</h3>
+          <div class="room-actions">
+            <button class="primary-button" id="createRoom" type="button">ルームを作る</button>
+            <div class="join-room-form">
+              <label for="roomCodeInput">ルームコード</label>
+              <input id="roomCodeInput" maxlength="6" autocapitalize="characters" placeholder="A1B2C3">
+              <button class="secondary-button" id="joinRoom" type="button">参加</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="online-subpanel" id="roomLobby" hidden>
+          <div class="room-title-row">
+            <strong class="room-code" id="roomCodeDisplay"></strong>
+            <button class="text-button" id="copyRoomCode" type="button">コピー</button>
+          </div>
+          <p class="room-status" id="roomStatus" aria-live="polite"></p>
+          <h3>参加者 <span id="roomPlayerCount"></span></h3>
+          <ul class="room-player-list" id="roomPlayerList"></ul>
+          <div class="room-controls">
+            <button class="secondary-button" id="toggleReady" type="button">準備完了</button>
+            <button class="primary-button" id="startRoom" type="button" hidden>開始</button>
+            <button class="text-button" id="leaveRoom" type="button">退出</button>
+          </div>
+        </section>
+
+        <section class="online-subpanel" id="rankedQueue" hidden>
+          <button class="text-button subpanel-back" id="rankedBack" type="button">← 戻る</button>
+          <h3>ランク</h3>
+          <p id="rankedStatus" class="room-status" aria-live="polite"></p>
+          <div class="room-controls">
+            <button class="primary-button" id="findRanked" type="button">対戦相手を探す</button>
+            <button class="secondary-button" id="cancelRanked" type="button" hidden>キャンセル</button>
+          </div>
+          <p class="rank-note" id="rankedRating"></p>
+        </section>
+      </section>
+    </main>
+
+    <main id="gameScreen" class="screen game-screen" hidden>
+      <div class="game-toolbar">
+        <button class="back-button" id="backHome" type="button">← ホーム</button>
+        <div class="round-info"><span class="round-label" id="modeLabel">ひとりで</span><span id="roundCounter">第1問 / 5</span></div>
+        <div class="score-chip"><span>合計</span><strong id="totalScore">0</strong></div>
+      </div>
+      <div class="round-progress" id="roundProgress" role="progressbar" aria-label="ゲーム進行" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="rank-battle-bar" id="rankBattleBar" hidden>
+        <span class="rank-player" id="rankOpponentName">対戦相手</span>
+        <span class="rank-hp"><span>YOU</span><strong id="ownHp">5000</strong></span>
+        <span class="rank-hp"><span>OPPONENT</span><strong id="opponentHp">5000</strong></span>
+      </div>
+
+      <section class="play-panel">
+        <article class="target-card" aria-live="polite">
+          <p class="card-kicker">お題</p>
+          <h1 id="targetTitle"></h1>
+          <p class="target-region" id="targetRegion"></p>
+        </article>
+
+        <div class="timeline-board">
+          <div class="timeline-slot slot-left">
+            <p class="slot-label"><span aria-hidden="true">←</span> 前</p>
+            <button class="slot-card" id="leftSlot" type="button" aria-label="左の札">
+              <span class="slot-placeholder">札を置く</span>
+            </button>
+          </div>
+          <div class="timeline-center" aria-hidden="true"><span class="center-dot"></span><span class="center-rule"></span><span class="center-dot"></span></div>
+          <div class="timeline-slot slot-right">
+            <p class="slot-label">後 <span aria-hidden="true">→</span></p>
+            <button class="slot-card" id="rightSlot" type="button" aria-label="右の札">
+              <span class="slot-placeholder">札を置く</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="placement-controls">
+          <p id="selectionHint" class="visually-hidden" aria-live="polite">候補を選んでください。</p>
+          <div class="placement-buttons">
+            <button class="place-button" id="putLeft" type="button" disabled>← 左に置く</button>
+            <button class="place-button" id="putRight" type="button" disabled>右に置く →</button>
+          </div>
+        </div>
+
+        <section class="options-section" aria-labelledby="optionsTitle">
+          <div class="options-heading"><h2 id="optionsTitle">候補</h2><span>10枚</span></div>
+          <div class="options-grid" id="optionsGrid"></div>
+        </section>
+
+        <div class="answer-row">
+          <button class="primary-button answer-button" id="submitAnswer" type="button" disabled>答え合わせ</button>
+        </div>
+
+        <section class="answer-panel" id="answerPanel" aria-live="polite" hidden>
+          <div class="answer-head">
+            <div><p class="eyebrow" id="answerEyebrow">結果</p><h2 id="answerTitle"></h2><p id="answerSummary"></p></div>
+            <div class="round-points"><strong id="roundPoints">0</strong><span>点</span></div>
+          </div>
+          <div class="answer-review" id="answerReview"></div>
+          <div class="answer-footer"><p id="gapNote"></p><button class="primary-button" id="nextRound" type="button">次へ →</button></div>
+        </section>
+      </section>
+    </main>
+
+    <main id="summaryScreen" class="screen summary-screen" hidden>
+      <section class="summary-panel">
+        <h1>結果</h1>
+        <p class="summary-label">合計</p>
+        <p class="summary-score"><strong id="finalScore">0</strong><span>点</span></p>
+        <p class="best-score" id="bestScore"></p>
+        <section class="round-summary" id="roundSummary" aria-label="ラウンド結果"></section>
+        <section class="online-results" id="onlineResults" hidden>
+          <h2 id="onlineResultTitle"></h2><p id="onlineResultText"></p><ul class="room-player-list" id="finalRoomPlayerList"></ul>
+        </section>
+        <div class="summary-actions">
+          <button class="primary-button" id="playAgain" type="button">もう一度</button>
+          <button class="secondary-button" id="summaryHome" type="button">ホーム</button>
+        </div>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,1007 @@
+const ROUNDS_PER_GAME = 5;
+const CARDS_PER_SIDE = 5;
+const HIGH_SCORE_KEY = "hasame-sekainendai-high-score";
+const DISPLAY_NAME_KEY = "hasame-display-name";
+const SCOPE_LABELS = {
+  all: "すべての時代・分野",
+  modernization: "近代化と私たち",
+  "international-order": "国際秩序の変化や大衆化",
+  globalization: "グローバル化と私たち",
+  prehistory: "先史・人類の歩み",
+  "west-asia": "西アジア・エジプト",
+  "south-asia": "南アジア",
+  "east-asia": "東アジア",
+  "central-asia": "中央アジア・内陸アジア",
+  "southeast-asia": "東南アジア",
+  "islamic-world": "イスラーム世界",
+  europe: "ヨーロッパ",
+  americas: "アメリカ大陸",
+  africa: "アフリカ"
+};
+
+let events = [];
+let game = null;
+let supabaseClient = null;
+let currentUser = null;
+let onlineSession = null;
+let roomChannel = null;
+let rankedChannel = null;
+let queueTimer = null;
+let rankedProgressTimer = null;
+let toastTimer = null;
+let queueBusy = false;
+
+const el = {};
+document.addEventListener("DOMContentLoaded", initialize);
+
+async function initialize() {
+  [
+    "homeScreen", "homeLanding", "gameScreen", "summaryScreen", "onlinePanel", "onlineModeSelect", "casualSetup", "roomLobby",
+    "rankedQueue", "startSolo", "multiplayer", "navSolo", "navMultiplayer", "eventCount", "roundProgress", "roundSummary", "brandHome", "scopeSelect", "onlineBack",
+    "playerName", "chooseCasual", "chooseRanked", "casualBack", "createRoom", "roomCodeInput", "joinRoom",
+    "roomCodeDisplay", "copyRoomCode", "roomStatus", "roomPlayerCount", "roomPlayerList", "toggleReady",
+    "startRoom", "leaveRoom", "rankedBack", "rankedStatus", "findRanked", "cancelRanked", "rankedRating",
+    "backHome", "roundCounter", "modeLabel", "totalScore", "rankBattleBar", "rankOpponentName", "ownHp",
+    "opponentHp", "targetTitle", "targetRegion", "leftSlot", "rightSlot", "putLeft", "putRight",
+    "selectionHint", "optionsGrid", "submitAnswer", "answerPanel", "answerEyebrow", "answerTitle",
+    "answerSummary", "roundPoints", "answerReview", "gapNote", "nextRound", "finalScore", "bestScore",
+    "onlineResults", "onlineResultTitle", "onlineResultText", "finalRoomPlayerList", "playAgain",
+    "summaryHome", "toast"
+  ].forEach((id) => { el[id] = document.getElementById(id); });
+
+  bindEvents();
+  try {
+    const savedName = localStorage.getItem(DISPLAY_NAME_KEY);
+    if (savedName) el.playerName.value = savedName;
+  } catch {}
+
+  if (Array.isArray(window.HASAME_INLINE_EVENTS)) {
+    events = window.HASAME_INLINE_EVENTS.map(normalizeEvent);
+  } else {
+    try {
+      const response = await fetch("data/events.json");
+      if (!response.ok) throw new Error(`イベントデータを読み込めません (${response.status})`);
+      const rows = await response.json();
+      events = rows.map(normalizeEvent);
+      try {
+        const extra = await fetch("data/pre-modern-events.json");
+        if (extra.ok) events.push(...(await extra.json()).map(normalizeEvent));
+      } catch {}
+      if (events.length < CARDS_PER_SIDE * 2 + 1) throw new Error("イベントデータが足りません。");
+    } catch (error) {
+      showToast("イベントデータを読み込めません。ローカルサーバーから開いてください。");
+      console.error(error);
+    }
+  }
+
+  if (window.HASAME_PREVIEW) {
+    const availableScopes = new Set(events.map((event) => event.scope));
+    [...el.scopeSelect.options].forEach((option) => {
+      if (option.value !== "all" && !availableScopes.has(option.value)) {
+        option.disabled = true;
+        option.textContent += "（未収録）";
+      }
+    });
+  }
+  el.eventCount.textContent = events.length.toLocaleString("ja-JP");
+}
+
+function normalizeEvent(event) {
+  const match = String(event.date).match(/^(-?\d+)(?:-(\d{1,2})(?:-(\d{1,2}))?)?$/);
+  const year = Number(event.year ?? match?.[1] ?? 0);
+  const month = event.month ?? (match?.[2] ? Number(match[2]) : null);
+  const day = event.day ?? (match?.[3] ? Number(match[3]) : null);
+  return { ...event, year, month, day, scope: event.scope || scopeForYear(year, event.field) };
+}
+
+function scopeForYear(year, field) {
+  if (year < 1700) return field || "prehistory";
+  if (year < 1914) return "modernization";
+  if (year < 1947) return "international-order";
+  return "globalization";
+}
+
+function bindEvents() {
+  el.startSolo.addEventListener("click", () => startGame({ mode: "solo", scope: el.scopeSelect.value }));
+  el.navSolo.addEventListener("click", () => startGame({ mode: "solo", scope: el.scopeSelect.value }));
+  el.multiplayer.addEventListener("click", () => {
+    if (window.HASAME_PREVIEW) showToast("通信対戦はオンライン版で利用できます。");
+    else showOnlinePanel();
+  });
+  el.navMultiplayer.addEventListener("click", () => {
+    if (window.HASAME_PREVIEW) showToast("通信対戦はオンライン版で利用できます。");
+    else showOnlinePanel();
+  });
+  el.onlineBack.addEventListener("click", showHome);
+  el.chooseCasual.addEventListener("click", () => showOnlineSection("casualSetup"));
+  el.chooseRanked.addEventListener("click", () => showOnlineSection("rankedQueue"));
+  el.casualBack.addEventListener("click", () => showOnlineSection("onlineModeSelect"));
+  el.rankedBack.addEventListener("click", async () => {
+    if (queueTimer) await cancelRankedSearch();
+    showOnlineSection("onlineModeSelect");
+  });
+  el.createRoom.addEventListener("click", createRoom);
+  el.joinRoom.addEventListener("click", joinRoom);
+  el.copyRoomCode.addEventListener("click", copyRoomCode);
+  el.toggleReady.addEventListener("click", toggleReady);
+  el.startRoom.addEventListener("click", startRoom);
+  el.leaveRoom.addEventListener("click", leaveRoom);
+  el.findRanked.addEventListener("click", startRankedSearch);
+  el.cancelRanked.addEventListener("click", cancelRankedSearch);
+  el.playerName.addEventListener("change", saveDisplayName);
+  el.playerName.addEventListener("blur", saveDisplayName);
+
+  el.backHome.addEventListener("click", showHome);
+  el.brandHome.addEventListener("click", (event) => { event.preventDefault(); showHome(); });
+  el.summaryHome.addEventListener("click", showHome);
+  el.playAgain.addEventListener("click", () => startGame({ mode: "solo", scope: el.scopeSelect.value }));
+  el.putLeft.addEventListener("click", () => placeSelected("left"));
+  el.putRight.addEventListener("click", () => placeSelected("right"));
+  el.leftSlot.addEventListener("click", () => selectPlacedCard("left"));
+  el.rightSlot.addEventListener("click", () => selectPlacedCard("right"));
+  el.submitAnswer.addEventListener("click", submitAnswer);
+  el.nextRound.addEventListener("click", advanceRound);
+}
+
+function saveDisplayName() {
+  const name = el.playerName.value.trim().slice(0, 20);
+  el.playerName.value = name;
+  try { if (name) localStorage.setItem(DISPLAY_NAME_KEY, name); } catch {}
+}
+
+function playerName() {
+  saveDisplayName();
+  return el.playerName.value.trim();
+}
+
+function getSupabase() {
+  if (supabaseClient) return supabaseClient;
+  const config = window.HASAME_SUPABASE_CONFIG;
+  if (!config?.url || !config?.publishableKey) {
+    throw new Error("Supabase の URL と Publishable key が設定されていません。supabase-config.js を確認してください。");
+  }
+  if (!window.supabase?.createClient) throw new Error("Supabase クライアントを読み込めませんでした。");
+  supabaseClient = window.supabase.createClient(config.url, config.publishableKey);
+  return supabaseClient;
+}
+
+async function ensureAuthenticated() {
+  const client = getSupabase();
+  const { data: sessionData, error: sessionError } = await client.auth.getSession();
+  if (sessionError) throw sessionError;
+  if (sessionData.session?.user) {
+    currentUser = sessionData.session.user;
+    return currentUser;
+  }
+  const { data, error } = await client.auth.signInAnonymously();
+  if (error) {
+    if (/anonymous|disabled|signup/i.test(error.message)) {
+      throw new Error("Supabase の Auth 設定で Anonymous Sign-Ins を有効にしてください。");
+    }
+    throw error;
+  }
+  currentUser = data.user;
+  return currentUser;
+}
+
+function showOnlinePanel() {
+  el.homeScreen.hidden = false;
+  el.homeLanding.hidden = true;
+  el.gameScreen.hidden = true;
+  el.summaryScreen.hidden = true;
+  el.onlinePanel.hidden = false;
+  el.onlineModeSelect.hidden = false;
+  el.casualSetup.hidden = true;
+  el.roomLobby.hidden = true;
+  el.rankedQueue.hidden = true;
+  el.navSolo.classList.remove("is-active");
+  el.navMultiplayer.classList.add("is-active");
+  el.onlinePanel.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function showOnlineSection(id) {
+  el.onlineModeSelect.hidden = id !== "onlineModeSelect";
+  el.casualSetup.hidden = id !== "casualSetup";
+  el.roomLobby.hidden = id !== "roomLobby";
+  el.rankedQueue.hidden = id !== "rankedQueue";
+}
+
+function showScreen(screenId) {
+  ["homeScreen", "gameScreen", "summaryScreen"].forEach((id) => { el[id].hidden = id !== screenId; });
+  document.querySelector(".app-shell").classList.toggle("is-playing", screenId !== "homeScreen");
+}
+
+function showHome() {
+  if (queueTimer) cancelRankedSearch();
+  cleanupChannels();
+  onlineSession = null;
+  game = null;
+  el.onlinePanel.hidden = true;
+  el.homeLanding.hidden = false;
+  el.onlineModeSelect.hidden = false;
+  el.casualSetup.hidden = true;
+  el.roomLobby.hidden = true;
+  el.rankedQueue.hidden = true;
+  el.onlineResults.hidden = true;
+  el.rankBattleBar.hidden = true;
+  el.navSolo.classList.add("is-active");
+  el.navMultiplayer.classList.remove("is-active");
+  showScreen("homeScreen");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function showToast(message) {
+  if (!el.toast) return;
+  el.toast.textContent = message;
+  el.toast.classList.add("is-visible");
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => el.toast.classList.remove("is-visible"), 3600);
+}
+
+async function createRoom() {
+  try {
+    await ensureAuthenticated();
+    const name = requirePlayerName();
+    const { data, error } = await supabaseClient.rpc("hasame_create_room", { p_display_name: name });
+    if (error) throw error;
+    const row = firstRow(data);
+    onlineSession = { type: "casual", roomId: row.room_id, roomCode: row.room_code, isHost: true, startedGame: false };
+    await enterRoomLobby();
+  } catch (error) { showToast(readableError(error)); }
+}
+
+async function joinRoom() {
+  try {
+    await ensureAuthenticated();
+    const name = requirePlayerName();
+    const code = el.roomCodeInput.value.trim().toUpperCase();
+    if (code.length !== 6) throw new Error("6文字のルームコードを入力してください。");
+    const { data, error } = await supabaseClient.rpc("hasame_join_room", { p_code: code, p_display_name: name });
+    if (error) throw error;
+    const row = firstRow(data);
+    onlineSession = { type: "casual", roomId: row.room_id, roomCode: row.room_code, isHost: false, startedGame: false };
+    await enterRoomLobby();
+  } catch (error) { showToast(readableError(error)); }
+}
+
+function requirePlayerName() {
+  const name = playerName();
+  if (name.length < 1) throw new Error("プレイヤー名を入力してください。");
+  return name;
+}
+
+function firstRow(data) {
+  if (Array.isArray(data)) return data[0];
+  return data;
+}
+
+async function enterRoomLobby() {
+  showOnlineSection("roomLobby");
+  el.roomCodeDisplay.textContent = onlineSession.roomCode;
+  if (roomChannel) await getSupabase().removeChannel(roomChannel);
+  roomChannel = getSupabase()
+    .channel(`hasame-room-${onlineSession.roomId}`)
+    .on("postgres_changes", { event: "*", schema: "public", table: "hasame_rooms", filter: `id=eq.${onlineSession.roomId}` }, loadRoom)
+    .on("postgres_changes", { event: "*", schema: "public", table: "hasame_room_players", filter: `room_id=eq.${onlineSession.roomId}` }, loadRoom)
+    .subscribe();
+  await loadRoom();
+}
+
+async function loadRoom() {
+  if (!onlineSession?.roomId) return;
+  const roomResult = await getSupabase().from("hasame_rooms").select("*").eq("id", onlineSession.roomId).maybeSingle();
+  if (roomResult.error) { showToast(readableError(roomResult.error)); return; }
+  if (!roomResult.data) { el.roomStatus.textContent = "ルームが見つかりません。"; return; }
+  const playerResult = await getSupabase()
+    .from("hasame_room_players")
+    .select("room_id,user_id,display_name,is_host,is_ready,score,finished_at,joined_at")
+    .eq("room_id", onlineSession.roomId)
+    .order("joined_at");
+  if (playerResult.error) { showToast(readableError(playerResult.error)); return; }
+
+  const room = roomResult.data;
+  const players = playerResult.data || [];
+  onlineSession.room = room;
+  onlineSession.players = players;
+  onlineSession.isHost = room.host_user_id === currentUser.id;
+  el.roomCodeDisplay.textContent = room.code;
+  el.roomPlayerCount.textContent = `${players.length}/${room.max_players}人`;
+  el.roomStatus.textContent = room.status === "waiting" ? "参加者がそろったら、全員が準備完了を押してください。"
+    : room.status === "playing" ? "ゲーム進行中です。"
+    : "ゲーム終了。結果を表示しています。";
+  const list = players.map((player) => {
+    const row = document.createElement("li");
+    row.className = "room-player-row";
+    const name = document.createElement("span");
+    name.textContent = `${player.display_name}${player.is_host ? "（ホスト）" : ""}`;
+    const state = document.createElement("span");
+    state.className = `player-state${player.is_ready ? " is-ready" : ""}`;
+    state.textContent = player.finished_at ? `${player.score.toLocaleString("ja-JP")}点` : player.is_ready ? "準備完了" : "準備中";
+    row.append(name, state);
+    return row;
+  });
+  el.roomPlayerList.replaceChildren(...list);
+  const me = players.find((player) => player.user_id === currentUser.id);
+  el.toggleReady.textContent = me?.is_ready ? "準備を解除" : "準備完了";
+  el.toggleReady.hidden = room.status !== "waiting";
+  const allReady = players.length >= 2 && players.every((player) => player.is_ready);
+  el.startRoom.hidden = !onlineSession.isHost || room.status !== "waiting";
+  el.startRoom.disabled = !allReady;
+  el.leaveRoom.hidden = room.status !== "waiting";
+
+  if (room.status === "playing" && !onlineSession.startedGame) {
+    onlineSession.startedGame = true;
+    startGame({ mode: "casual", seed: room.id, scope: "all" });
+  } else if (room.status === "finished") {
+    renderCasualResults(players);
+  }
+}
+
+async function toggleReady() {
+  try {
+    const me = onlineSession?.players?.find((player) => player.user_id === currentUser.id);
+    const { error } = await getSupabase().rpc("hasame_set_room_ready", {
+      p_room_id: onlineSession.roomId,
+      p_ready: !me?.is_ready
+    });
+    if (error) throw error;
+    await loadRoom();
+  } catch (error) { showToast(readableError(error)); }
+}
+
+async function startRoom() {
+  try {
+    const { data, error } = await getSupabase().rpc("hasame_start_room", { p_room_id: onlineSession.roomId });
+    if (error) throw error;
+    if (!data) throw new Error("全員の準備が完了していません。");
+    await loadRoom();
+  } catch (error) { showToast(readableError(error)); }
+}
+
+async function leaveRoom() {
+  try {
+    const { error } = await getSupabase().rpc("hasame_leave_room", { p_room_id: onlineSession.roomId });
+    if (error) throw error;
+    cleanupChannels();
+    onlineSession = null;
+    showOnlineSection("casualSetup");
+  } catch (error) { showToast(readableError(error)); }
+}
+
+async function copyRoomCode() {
+  try {
+    await navigator.clipboard.writeText(onlineSession.roomCode);
+    showToast("ルームコードをコピーしました。");
+  } catch { showToast(`ルームコード：${onlineSession.roomCode}`); }
+}
+
+async function startRankedSearch() {
+  if (queueBusy) return;
+  try {
+    await ensureAuthenticated();
+    requirePlayerName();
+    queueBusy = true;
+    el.findRanked.hidden = true;
+    el.cancelRanked.hidden = false;
+    el.rankedStatus.textContent = "対戦相手を探しています。";
+    await pollRankedQueue();
+    if (queueBusy) {
+      if (queueTimer) window.clearInterval(queueTimer);
+      queueTimer = window.setInterval(pollRankedQueue, 4000);
+    }
+  } catch (error) {
+    queueBusy = false;
+    el.findRanked.hidden = false;
+    el.cancelRanked.hidden = true;
+    showToast(readableError(error));
+  }
+}
+
+async function pollRankedQueue() {
+  if (!queueBusy) return;
+  try {
+    const { data, error } = await getSupabase().rpc("hasame_join_ranked_queue", { p_display_name: requirePlayerName() });
+    if (error) throw error;
+    const row = firstRow(data);
+    el.rankedRating.textContent = `現在のレート：${row.own_rating ?? 1000}`;
+    if (row.queue_status === "matched" && row.match_id) {
+      queueBusy = false;
+      if (queueTimer) window.clearInterval(queueTimer);
+      queueTimer = null;
+      el.cancelRanked.hidden = true;
+      el.rankedStatus.textContent = `${row.opponent_name} さんとマッチしました。`;
+      await enterRankedMatch(row);
+    }
+  } catch (error) {
+    await cancelRankedSearch();
+    showToast(readableError(error));
+  }
+}
+
+async function cancelRankedSearch() {
+  queueBusy = false;
+  if (queueTimer) window.clearInterval(queueTimer);
+  queueTimer = null;
+  try {
+    if (supabaseClient && currentUser) await supabaseClient.rpc("hasame_leave_ranked_queue");
+  } catch {}
+  if (el.findRanked) el.findRanked.hidden = false;
+  if (el.cancelRanked) el.cancelRanked.hidden = true;
+  if (el.rankedStatus) el.rankedStatus.textContent = "検索を中止しました。";
+}
+
+async function enterRankedMatch(row) {
+  const { data: match, error } = await getSupabase().from("hasame_ranked_matches").select("*").eq("id", row.match_id).single();
+  if (error) throw error;
+  const opponentName = match.player_a_id === currentUser.id ? match.player_b_name : match.player_a_name;
+  onlineSession = {
+    type: "ranked",
+    matchId: match.id,
+    opponentName,
+    opponentRating: row.opponent_rating,
+    myRating: row.own_rating,
+    match,
+    startedGame: true
+  };
+  subscribeRankedMatch();
+  startGame({ mode: "ranked", seed: match.id, scope: "all" });
+}
+
+function subscribeRankedMatch() {
+  if (rankedChannel) getSupabase().removeChannel(rankedChannel);
+  rankedChannel = getSupabase()
+    .channel(`hasame-ranked-${onlineSession.matchId}`)
+    .on("postgres_changes", { event: "*", schema: "public", table: "hasame_ranked_matches", filter: `id=eq.${onlineSession.matchId}` }, refreshRankedMatch)
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "hasame_ranked_round_answers", filter: `match_id=eq.${onlineSession.matchId}` }, refreshRankedMatch)
+    .subscribe();
+}
+
+async function refreshRankedMatch() {
+  if (!onlineSession?.matchId || !game || game.mode !== "ranked") return;
+  const { data, error } = await getSupabase().from("hasame_ranked_matches").select("*").eq("id", onlineSession.matchId).single();
+  if (error || !data) return;
+  updateRankHud(data);
+  onlineSession.match = data;
+  game.matchStatus = data.status;
+  if (data.status === "completed" || data.current_round > game.roundNumber) {
+    await markRankedRoundResolved(data);
+  }
+}
+
+function updateRankHud(match) {
+  if (!el.rankBattleBar || !currentUser) return;
+  const amA = match.player_a_id === currentUser.id;
+  el.rankBattleBar.hidden = false;
+  el.rankOpponentName.textContent = onlineSession?.opponentName || "対戦相手";
+  el.ownHp.textContent = (amA ? match.hp_a : match.hp_b).toLocaleString("ja-JP");
+  el.opponentHp.textContent = (amA ? match.hp_b : match.hp_a).toLocaleString("ja-JP");
+}
+
+async function markRankedRoundResolved(match) {
+  if (!game || game.mode !== "ranked" || game.rankResolved) return;
+  game.rankResolved = true;
+  if (rankedProgressTimer) window.clearInterval(rankedProgressTimer);
+  rankedProgressTimer = null;
+  updateRankHud(match);
+  el.nextRound.disabled = false;
+  el.nextRound.textContent = match.status === "completed" || game.roundNumber >= ROUNDS_PER_GAME
+    ? "対戦結果を見る →" : "次の問題へ →";
+  const amA = match.player_a_id === currentUser.id;
+  const ownScore = amA ? match.score_a : match.score_b;
+  const opponentScore = amA ? match.score_b : match.score_a;
+  el.gapNote.textContent = `このラウンドの対戦が確定しました。HP あなた ${amA ? match.hp_a : match.hp_b} ／ 相手 ${amA ? match.hp_b : match.hp_a}。累計 ${ownScore} 対 ${opponentScore}。`;
+}
+
+async function submitRankedRound(points) {
+  if (!onlineSession?.matchId || !game || game.rankSubmitted) return;
+  game.rankSubmitted = true;
+  game.rankResolved = false;
+  el.nextRound.disabled = true;
+  el.nextRound.textContent = "相手の回答待ち…";
+  el.gapNote.textContent = "回答を送信しました。相手の回答を待っています。";
+  try {
+    const { data, error } = await getSupabase().rpc("hasame_submit_ranked_round", {
+      p_match_id: onlineSession.matchId,
+      p_round_number: game.roundNumber,
+      p_points: points,
+      p_left_event_id: game.left.id,
+      p_right_event_id: game.right.id,
+      p_correct: game.lastCorrect
+    });
+    if (error) throw error;
+    const row = firstRow(data);
+    if (row) {
+      game.matchStatus = row.match_status;
+      updateRankHud({
+        player_a_id: currentUser.id === onlineSession.match.player_a_id ? currentUser.id : onlineSession.match.player_a_id,
+        player_b_id: onlineSession.match.player_b_id,
+        hp_a: row.hp_a,
+        hp_b: row.hp_b,
+        score_a: row.score_a,
+        score_b: row.score_b
+      });
+      if (row.round_resolved) {
+        game.rankResolved = true;
+        el.nextRound.disabled = false;
+        el.nextRound.textContent = row.match_status === "completed" || game.roundNumber >= ROUNDS_PER_GAME
+          ? "対戦結果を見る →" : "次の問題へ →";
+        const amA = onlineSession.match.player_a_id === currentUser.id;
+        const ownHp = amA ? row.hp_a : row.hp_b;
+        const opponentHp = amA ? row.hp_b : row.hp_a;
+        el.gapNote.textContent = `このラウンドの対戦が確定しました。HP あなた ${ownHp} ／ 相手 ${opponentHp}。`;
+      }
+    }
+    if (!game.rankResolved) {
+      if (rankedProgressTimer) window.clearInterval(rankedProgressTimer);
+      rankedProgressTimer = window.setInterval(refreshRankedMatch, 2000);
+    }
+  } catch (error) {
+    game.rankSubmitted = false;
+    el.nextRound.disabled = false;
+    showToast(readableError(error));
+  }
+}
+
+function cleanupChannels() {
+  if (roomChannel && supabaseClient) supabaseClient.removeChannel(roomChannel);
+  if (rankedChannel && supabaseClient) supabaseClient.removeChannel(rankedChannel);
+  roomChannel = null;
+  rankedChannel = null;
+  if (rankedProgressTimer) window.clearInterval(rankedProgressTimer);
+  rankedProgressTimer = null;
+}
+
+function startGame({ mode = "solo", seed = null, scope = "all" } = {}) {
+  if (!events.length) {
+    showToast("イベントデータを読み込めません。ローカルサーバーから開いてください。");
+    return;
+  }
+  const pool = scope === "all" ? events : events.filter((event) => event.scope === scope);
+  const possible = pool.filter((target) => {
+    const beforeCount = pool.filter((event) => event.id !== target.id && canCompare(event, target) && eventTime(event) < eventTime(target)).length;
+    const afterCount = pool.filter((event) => event.id !== target.id && canCompare(event, target) && eventTime(event) > eventTime(target)).length;
+    return beforeCount >= CARDS_PER_SIDE && afterCount >= CARDS_PER_SIDE;
+  });
+  if (possible.length < ROUNDS_PER_GAME) {
+    showToast("この範囲の札がまだ足りません。別の範囲を選んでください。");
+    return;
+  }
+  game = {
+    mode, seed, scope, pool, possible,
+    roundNumber: 0, total: 0, usedTargets: [], current: null,
+    rounds: [],
+    left: null, right: null, selectedId: null, answered: false,
+    random: Math.random, rankResolved: false, rankSubmitted: false,
+    lastCorrect: false, matchStatus: onlineSession?.match?.status || null
+  };
+  el.totalScore.textContent = "0";
+  el.modeLabel.textContent = mode === "solo" ? "ひとりで"
+    : mode === "casual" ? "カジュアル"
+    : "ランク";
+  el.rankBattleBar.hidden = mode !== "ranked";
+  if (mode === "ranked" && onlineSession?.match) updateRankHud(onlineSession.match);
+  el.onlineResults.hidden = true;
+  showScreen("gameScreen");
+  createRound();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function createRound() {
+  const nextNumber = game.roundNumber + 1;
+  game.random = game.seed ? seededRandom(`${game.seed}:${nextNumber}`) : Math.random;
+  const target = chooseTarget();
+  if (!target) {
+    showToast("この範囲で出題できるお題がありません。");
+    showHome();
+    return;
+  }
+  const before = game.pool
+    .filter((event) => event.id !== target.id && canCompare(event, target) && eventTime(event) < eventTime(target))
+    .sort((a, b) => eventTime(b) - eventTime(a))
+    .slice(0, CARDS_PER_SIDE);
+  const after = game.pool
+    .filter((event) => event.id !== target.id && canCompare(event, target) && eventTime(event) > eventTime(target))
+    .sort((a, b) => eventTime(a) - eventTime(b))
+    .slice(0, CARDS_PER_SIDE);
+
+  game.roundNumber = nextNumber;
+  game.usedTargets.push(target.id);
+  game.current = { target, options: shuffle([...before, ...after], game.random), before, after };
+  game.left = null;
+  game.right = null;
+  game.selectedId = null;
+  game.answered = false;
+  game.rankResolved = false;
+  game.rankSubmitted = false;
+
+  el.roundCounter.textContent = `第${game.roundNumber}問 / ${ROUNDS_PER_GAME}`;
+  el.roundProgress.setAttribute("aria-valuenow", String(game.roundNumber));
+  [...el.roundProgress.children].forEach((segment, index) => {
+    segment.classList.toggle("is-done", index < game.roundNumber);
+    segment.classList.toggle("is-current", index === game.roundNumber - 1);
+  });
+  el.targetTitle.textContent = target.title;
+  el.targetRegion.textContent = `${target.region} ／ ${target.theme}`;
+  el.answerPanel.hidden = true;
+  el.submitAnswer.hidden = false;
+  el.submitAnswer.disabled = true;
+  el.nextRound.disabled = false;
+  el.nextRound.textContent = game.roundNumber === ROUNDS_PER_GAME ? "結果を見る →" : "次の問題へ →";
+  renderSlots();
+  renderOptions();
+  updatePlacementControls();
+}
+
+function chooseTarget() {
+  const unused = game.possible.filter((event) => !game.usedTargets.includes(event.id));
+  const pool = unused.length ? unused : game.possible;
+  return pool[Math.floor(game.random() * pool.length)];
+}
+
+function renderSlots() {
+  renderSlot(el.leftSlot, game.left, "左");
+  renderSlot(el.rightSlot, game.right, "右");
+  el.submitAnswer.disabled = game.answered || !game.left || !game.right;
+}
+
+function renderSlot(button, event, side) {
+  button.replaceChildren();
+  button.classList.toggle("slot-filled", Boolean(event));
+  button.disabled = game.answered;
+  if (!event) {
+    const placeholder = document.createElement("span");
+    placeholder.className = "slot-placeholder";
+    placeholder.textContent = "ここに置く";
+    button.append(placeholder);
+    button.setAttribute("aria-label", `${side}の札。選んだ候補をここに置きます`);
+    return;
+  }
+  const title = document.createElement("span");
+  title.className = "slot-event-title";
+  title.textContent = event.title;
+  button.append(title);
+  if (game.answered) {
+    const date = document.createElement("span");
+    date.className = "slot-event-date";
+    date.textContent = formatRevealDate(event, [game.current.target, ...game.current.options]);
+    button.append(date);
+  }
+  button.setAttribute("aria-label", `${side}の札：${event.title}${game.answered ? `、${formatRevealDate(event, [game.current.target, ...game.current.options])}` : ""}`);
+}
+
+function renderOptions() {
+  el.optionsGrid.replaceChildren();
+  game.current.options.forEach((event) => {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "option-card";
+    card.classList.toggle("is-selected", game.selectedId === event.id);
+    card.disabled = game.answered;
+    card.setAttribute("aria-pressed", String(game.selectedId === event.id));
+    const main = document.createElement("span");
+    main.className = "option-main";
+    const title = document.createElement("span");
+    title.className = "option-title";
+    title.textContent = event.title;
+    main.append(title);
+    if (game.answered) {
+      const date = document.createElement("span");
+      date.className = "option-date";
+      date.textContent = formatRevealDate(event, [game.current.target, ...game.current.options]);
+      main.append(date);
+    }
+    const meta = document.createElement("span");
+    meta.className = "option-meta";
+    meta.textContent = `${event.region} ・ ${event.theme}`;
+    card.append(main, meta);
+    card.addEventListener("click", () => {
+      if (game.answered) return;
+      game.selectedId = event.id;
+      renderOptions();
+      updatePlacementControls();
+    });
+    el.optionsGrid.append(card);
+  });
+}
+
+function placeSelected(side) {
+  if (!game || game.answered || !game.selectedId) return;
+  const event = game.current.options.find((item) => item.id === game.selectedId);
+  if (!event) return;
+  const otherSide = side === "left" ? "right" : "left";
+  if (game[otherSide]?.id === event.id) game[otherSide] = null;
+  game[side] = event;
+  game.selectedId = null;
+  renderSlots();
+  renderOptions();
+  updatePlacementControls();
+}
+
+function selectPlacedCard(side) {
+  if (!game || game.answered || !game[side]) return;
+  game.selectedId = game[side].id;
+  renderOptions();
+  updatePlacementControls();
+}
+
+function updatePlacementControls() {
+  const selected = game?.current.options.find((event) => event.id === game.selectedId);
+  el.putLeft.disabled = game?.answered || !selected;
+  el.putRight.disabled = game?.answered || !selected;
+  el.leftSlot.disabled = game?.answered;
+  el.rightSlot.disabled = game?.answered;
+  if (selected) el.selectionHint.textContent = `${selected.title}。左か右を選択`;
+  else if (game?.left && game?.right) el.selectionHint.textContent = "2枚を配置済み。答え合わせ";
+  else el.selectionHint.textContent = "候補の札を選択";
+  el.submitAnswer.disabled = game?.answered || !game?.left || !game?.right;
+}
+
+function submitAnswer() {
+  if (!game?.left || !game?.right || game.answered) return;
+  const { target, options } = game.current;
+  const correct = eventTime(game.left) < eventTime(target) && eventTime(target) < eventTime(game.right);
+  game.lastCorrect = correct;
+  const gap = eventTime(game.right) - eventTime(game.left);
+  const closestGap = eventTime(game.current.after[0]) - eventTime(game.current.before[0]);
+  const widestGap = eventTime(game.current.after.at(-1)) - eventTime(game.current.before.at(-1));
+  let points = 0;
+  if (correct) {
+    points = widestGap <= closestGap ? 1000 : Math.round(1000 * (widestGap - gap) / (widestGap - closestGap));
+    points = Math.max(0, Math.min(1000, points));
+  }
+
+  game.answered = true;
+  game.selectedId = null;
+  game.total += points;
+  game.rounds.push({
+    number: game.roundNumber, target, options: [...options], left: game.left, right: game.right,
+    points, correct, gap
+  });
+  el.totalScore.textContent = game.total.toLocaleString("ja-JP");
+  el.submitAnswer.hidden = true;
+  el.answerPanel.hidden = false;
+  el.answerPanel.classList.toggle("is-correct", correct);
+  el.answerPanel.classList.toggle("is-wrong", !correct);
+  el.answerEyebrow.textContent = correct ? "正解" : "不正解";
+  el.answerTitle.textContent = "正しい順序";
+  el.answerSummary.textContent = correct
+    ? `${formatRevealDate(game.left, [target, ...options])} の出来事 → お題 → ${formatRevealDate(game.right, [target, ...options])} の出来事`
+    : "";
+  el.roundPoints.textContent = points.toLocaleString("ja-JP");
+  el.gapNote.textContent = correct ? `間隔 約${formatInterval(gap)}` : "0点";
+
+  renderSlots();
+  renderOptions();
+  updatePlacementControls();
+  renderReview(target, options, game.left, game.right);
+  el.nextRound.textContent = game.roundNumber === ROUNDS_PER_GAME ? "結果を見る →" : "次の問題へ →";
+  el.answerPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+  if (game.mode === "ranked") submitRankedRound(points);
+}
+
+function renderReview(target, options, left, right) {
+  const entries = [target, ...options].sort((a, b) => eventTime(a) - eventTime(b));
+  el.answerReview.replaceChildren();
+  entries.forEach((event) => {
+    const row = document.createElement("div");
+    row.className = "review-row";
+    if (event.id === target.id) row.classList.add("is-target");
+    if (event.id === left.id || event.id === right.id) row.classList.add("is-chosen");
+    const role = document.createElement("span");
+    role.className = "review-role";
+    role.textContent = event.id === target.id ? "お題" : event.id === left.id ? "左の札" : event.id === right.id ? "右の札" : "候補";
+    const title = document.createElement("span");
+    title.className = "review-title";
+    title.textContent = event.title;
+    const date = document.createElement("time");
+    date.className = "review-date";
+    date.textContent = formatRevealDate(event, entries);
+    row.append(role, title, date);
+    el.answerReview.append(row);
+  });
+}
+
+async function advanceRound() {
+  if (!game.answered) return;
+  if (game.mode === "ranked" && !game.rankResolved) return;
+  if (game.mode === "ranked" && game.matchStatus === "completed") {
+    await finishGame();
+    return;
+  }
+  if (game.roundNumber >= ROUNDS_PER_GAME) {
+    await finishGame();
+    return;
+  }
+  createRound();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function finishGame() {
+  if (game.mode === "casual") await finishCasualGame();
+  if (game.mode === "ranked") await finishRankedGame();
+  el.finalScore.textContent = game.total.toLocaleString("ja-JP");
+  let previousBest = 0;
+  try { previousBest = Number(localStorage.getItem(HIGH_SCORE_KEY) || 0); } catch {}
+  const isNewRecord = game.total > previousBest;
+  const best = Math.max(previousBest, game.total);
+  try { localStorage.setItem(HIGH_SCORE_KEY, String(best)); } catch {}
+  el.bestScore.textContent = isNewRecord ? "新記録" : `最高記録 ${best.toLocaleString("ja-JP")}点`;
+  renderGameSummary();
+  showScreen("summaryScreen");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderGameSummary() {
+  el.roundSummary.replaceChildren();
+  game.rounds.forEach((round) => {
+    const details = document.createElement("details");
+    details.className = "round-summary-item";
+    const heading = document.createElement("summary");
+    const number = document.createElement("span");
+    number.className = "summary-round-number";
+    number.textContent = `R${round.number}`;
+    const target = document.createElement("strong");
+    target.className = "summary-round-target";
+    target.textContent = round.target.title;
+    const result = document.createElement("span");
+    result.className = `summary-round-result ${round.correct ? "is-correct" : "is-wrong"}`;
+    result.textContent = round.correct ? "正解" : "不正解";
+    const score = document.createElement("span");
+    score.className = "summary-round-score";
+    score.textContent = `${round.points.toLocaleString("ja-JP")}点`;
+    heading.append(number, target, result, score);
+
+    const eventsPanel = document.createElement("div");
+    eventsPanel.className = "round-summary-events";
+    const ordered = [round.target, ...round.options].sort((a, b) => eventTime(a) - eventTime(b));
+    ordered.forEach((event) => {
+      const row = document.createElement("div");
+      row.className = "round-summary-event";
+      const role = document.createElement("span");
+      role.className = "round-summary-role";
+      role.textContent = event.id === round.target.id ? "お題"
+        : event.id === round.left.id ? "左の札"
+        : event.id === round.right.id ? "右の札" : "";
+      const title = document.createElement("span");
+      title.className = "round-summary-title";
+      title.textContent = event.title;
+      const date = document.createElement("time");
+      date.className = "round-summary-date";
+      date.textContent = formatRevealDate(event, ordered);
+      row.append(role, title, date);
+      eventsPanel.append(row);
+    });
+    details.append(heading, eventsPanel);
+    el.roundSummary.append(details);
+  });
+}
+
+async function finishCasualGame() {
+  try {
+    const { error } = await getSupabase().rpc("hasame_submit_room_score", {
+      p_room_id: onlineSession.roomId,
+      p_score: game.total
+    });
+    if (error) throw error;
+    el.onlineResults.hidden = false;
+    el.onlineResultTitle.textContent = "ルームの結果";
+    el.onlineResultText.textContent = "得点を送信しました。他の参加者が終了すると順位が更新されます。";
+    await loadRoom();
+    renderCasualResults(onlineSession.players || []);
+  } catch (error) {
+    el.onlineResults.hidden = false;
+    el.onlineResultTitle.textContent = "結果の送信に失敗しました";
+    el.onlineResultText.textContent = readableError(error);
+  }
+}
+
+function renderCasualResults(players) {
+  if (!el.onlineResults || !onlineSession || onlineSession.type !== "casual") return;
+  el.onlineResults.hidden = false;
+  el.onlineResultTitle.textContent = "カジュアル結果";
+  const finished = players.filter((player) => player.finished_at).length;
+  el.onlineResultText.textContent = `${players.length}人中${finished}人が結果を送信しました。`;
+  const sorted = [...players].sort((a, b) => b.score - a.score);
+  const rows = sorted.map((player, index) => {
+    const li = document.createElement("li");
+    li.className = "room-player-row";
+    const name = document.createElement("span");
+    name.textContent = `${index + 1}位　${player.display_name}`;
+    const score = document.createElement("span");
+    score.className = "player-state";
+    score.textContent = player.finished_at ? `${player.score.toLocaleString("ja-JP")}点` : "プレイ中";
+    li.append(name, score);
+    return li;
+  });
+  el.finalRoomPlayerList.replaceChildren(...rows);
+}
+
+async function finishRankedGame() {
+  try {
+    const { data: match, error } = await getSupabase().from("hasame_ranked_matches").select("*").eq("id", onlineSession.matchId).single();
+    if (error) throw error;
+    onlineSession.match = match;
+    const { data: profile } = await getSupabase().from("hasame_ranked_profiles").select("rating").eq("user_id", currentUser.id).maybeSingle();
+    const amA = match.player_a_id === currentUser.id;
+    const ownHp = amA ? match.hp_a : match.hp_b;
+    const enemyHp = amA ? match.hp_b : match.hp_a;
+    const result = match.winner_user_id === currentUser.id ? "勝利"
+      : match.winner_user_id ? "敗北" : "引き分け";
+    el.onlineResults.hidden = false;
+    el.onlineResultTitle.textContent = `ランクマッチ：${result}`;
+    el.onlineResultText.textContent = `${onlineSession.opponentName} さんとの対戦。残りHP あなた ${ownHp} ／ 相手 ${enemyHp}。レート ${onlineSession.myRating ?? 1000} → ${profile?.rating ?? onlineSession.myRating ?? 1000}。`;
+  } catch (error) {
+    el.onlineResults.hidden = false;
+    el.onlineResultTitle.textContent = "ランク結果";
+    el.onlineResultText.textContent = readableError(error);
+  }
+}
+
+function canCompare(a, b) {
+  if (a.year !== b.year) return true;
+  if (a.month == null || b.month == null) return false;
+  if (a.month !== b.month) return true;
+  if (a.day == null || b.day == null) return false;
+  return a.day !== b.day;
+}
+
+function eventTime(event) {
+  if (event.sortValue != null) return Number(event.sortValue);
+  const year = Number(event.year);
+  if (event.month == null) return year + 0.5;
+  if (event.day == null) return year + ((event.month - 0.5) / 12);
+  const daysInMonth = new Date(Date.UTC(Math.abs(year), event.month, 0)).getUTCDate();
+  const dayFraction = ((event.month - 1) + ((event.day - 0.5) / daysInMonth)) / 12;
+  return year + dayFraction;
+}
+
+function formatYear(event) {
+  const base = event.year < 0 ? `紀元前${Math.abs(event.year)}年` : `${event.year}年`;
+  return event.dateQualifier ? `${base}${event.dateQualifier}` : base;
+}
+
+function formatRevealDate(event, context) {
+  const sameYear = context.filter((other) => other.id !== event.id && other.year === event.year);
+  if (!sameYear.length || event.month == null) return formatYear(event);
+  const sameMonth = sameYear.some((other) => other.month === event.month);
+  if (sameMonth && event.day != null) return `${formatYear(event)}${event.month}月${event.day}日`;
+  return `${formatYear(event)}${event.month}月`;
+}
+
+function formatInterval(value) {
+  const gap = Math.abs(value);
+  if (gap < 1 / 12) return `${Math.max(1, Math.round(gap * 365.2425))}日`;
+  if (gap < 1) return `${Math.max(1, Math.round(gap * 12))}か月`;
+  const rounded = Math.round(gap * 10) / 10;
+  return `${Number.isInteger(rounded) ? rounded : rounded.toFixed(1)}年`;
+}
+
+function shuffle(items, random = Math.random) {
+  const result = [...items];
+  for (let index = result.length - 1; index > 0; index -= 1) {
+    const other = Math.floor(random() * (index + 1));
+    [result[index], result[other]] = [result[other], result[index]];
+  }
+  return result;
+}
+
+function seededRandom(seedText) {
+  let state = 2166136261;
+  for (const char of String(seedText)) state = Math.imul(state ^ char.charCodeAt(0), 16777619) >>> 0;
+  return () => {
+    state += 0x6D2B79F5;
+    let x = state;
+    x = Math.imul(x ^ (x >>> 15), x | 1);
+    x ^= x + Math.imul(x ^ (x >>> 7), x | 61);
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function readableError(error) {
+  const message = String(error?.message || error || "通信に失敗しました。");
+  if (/Anonymous Sign-Ins/i.test(message)) return "Supabase Auth の Anonymous Sign-Ins を有効にしてください。";
+  if (/Failed to fetch|NetworkError/i.test(message)) return "ネットワークに接続できません。通信状態を確認してください。";
+  return message;
+}
+
