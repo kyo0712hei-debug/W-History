@@ -1,0 +1,50 @@
+[
+  {
+    "id": "supp-kyoho-reforms-1716",
+    "date": "1716",
+    "precision": "year",
+    "title": "徳川吉宗が享保の改革に着手",
+    "region": "日本",
+    "unit": "B",
+    "scope": "eighteenth-century",
+    "theme": "政治・社会改革",
+    "source": "https://www.archives.go.jp/exhibition/digital/rekishitomonogatari/history01.html",
+    "supplementalReason": "18世紀アジア・日本の社会変化を扱うため、年表にない日本の改革を追加。"
+  },
+  {
+    "id": "supp-japan-womens-suffrage-1945",
+    "date": "1945-12-17",
+    "precision": "day",
+    "title": "選挙法改正で日本の女性参政権が認められる",
+    "region": "日本",
+    "unit": "C",
+    "scope": "world-war-two",
+    "theme": "戦後改革・参政権",
+    "source": "https://www.ndl.go.jp/constitution/etc/history02.html",
+    "supplementalReason": "日本の戦後改革と大衆化を扱うため、年表にない女性参政権の法改正を追加。"
+  },
+  {
+    "id": "supp-income-doubling-plan-1960",
+    "date": "1960-12-27",
+    "precision": "day",
+    "title": "国民所得倍増計画を閣議決定",
+    "region": "日本",
+    "unit": "D",
+    "scope": "early-cold-war",
+    "theme": "経済・高度成長",
+    "source": "https://www.archives.go.jp/ayumi/kobetsu/s35_1960_03.html",
+    "supplementalReason": "冷戦期の世界経済の拡大と日本の高度経済成長を扱うため追加。"
+  },
+  {
+    "id": "supp-who-pandemic-2020",
+    "date": "2020-03-11",
+    "precision": "day",
+    "title": "WHOがCOVID-19をパンデミックと位置づける",
+    "region": "世界",
+    "unit": "D",
+    "scope": "globalization-era",
+    "theme": "感染症・国際保健",
+    "source": "https://www.who.int/news-room/speeches/item/who-director-general-s-opening-remarks-at-the-media-briefing-on-covid-19---11-march-2020",
+    "supplementalReason": "現代的課題に関わる国際的な節目として、年表にある流行開始項目を補う。"
+  }
+]
