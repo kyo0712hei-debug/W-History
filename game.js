@@ -75,7 +75,7 @@ async function initialize() {
   } catch {}
 
   if (Array.isArray(window.HASAME_INLINE_EVENTS)) {
-    events = window.HASAME_INLINE_EVENTS.map(normalizeEvent);
+    events = window.HASAME_INLINE_EVENTS.map(normalizeEvent).filter((event) => event.displayTitle);
   } else {
     try {
       const paths = [
@@ -87,7 +87,7 @@ async function initialize() {
       const failed = responses.find((response) => !response.ok);
       if (failed) throw new Error(`イベントデータを読み込めません (${failed.status})`);
       const datasets = await Promise.all(responses.map((response) => response.json()));
-      events = datasets.flat().map(normalizeEvent);
+      events = datasets.flat().map(normalizeEvent).filter((event) => event.displayTitle);
       if (events.length < CARDS_PER_SIDE * 2 + 1) throw new Error("イベントデータが足りません。");
     } catch (error) {
       showToast("イベントデータを読み込めません。ローカルサーバーから開いてください。");
@@ -116,7 +116,67 @@ function normalizeEvent(event) {
   const day = event.day ?? (match?.[3] ? Number(match[3]) : null);
   const scope = event.scope || scopeForYear(year, event.field);
   const unit = event.unit || (year >= 1700 && year < 1914 ? "B" : year < 1947 && year >= 1914 ? "C" : year >= 1947 ? "D" : null);
-  return { ...event, year, month, day, scope, unit };
+  return { ...event, year, month, day, scope, unit, displayTitle: cleanEventTitle(event.title) };
+}
+
+function cleanEventTitle(value) {
+  let title = String(value ?? "");
+  title = title.replace(/紀元[2２][6６][0０][0０]年/gu, "皇紀");
+  title = title.replace(/内乱の[1１]世紀/gu, "内乱期");
+
+  // Remove complete date strings first so a date such as "1800-1-1" cannot
+  // leave a stray month or day behind. The article-number guard below keeps
+  // "第1条～10条" intact.
+  title = title.replace(/(?<![0-9０-９])(?:紀元前|前)?[0-9０-９]{3,7}[-/／][0-9０-９]{1,2}(?:[-/／][0-9０-９]{1,2})?(?![0-9０-９])/giu, "");
+  title = title.replace(/(?:明治|大正|昭和|平成|令和|慶応|慶應|安政|天保|弘化|嘉永|文久|元治|文化|文政|寛政|天明|宝暦|享保|正徳|元禄|寛永|慶長|天正|文禄|永禄|弘治|天文|大永|永正|文明|応仁|貞観|天平|大化)(?:元|[0-9０-９]{1,3})年(?:[0-9０-９]{1,2}月(?:[0-9０-９]{1,2}日)?)?/gu, "");
+  title = title.replace(/(?:紀元前|前)?[0-9０-９]{3,7}年[0-9０-９]{1,2}月(?:[0-9０-９]{1,2}日)?/gu, "");
+
+  // Remove date spans, including abbreviated spans such as "～82". The
+  // article-number guard keeps "第1条～10条" intact.
+  title = title.replace(/(?:紀元前|前)?[0-9０-９]{1,7}\s*[〜～~-]\s*[0-9０-９]{1,7}(?:年代|年紀|世紀|年|bc|bce)?(?![0-9０-９]|条)/giu, "");
+  title = title.replace(/(?:前)?[0-9０-９]{3,4}\*?\s*[〜～~-]\s*(?:前)?[0-9０-９]{2,4}\*?/giu, "");
+  title = title.replace(/[～〜~]\s*(?:(?:紀元前|前)?[0-9０-９]{1,4}(?:\/[0-9０-９]{1,2}(?:\/[0-9０-９]{1,2})?|年(?:[0-9０-９]{1,2}月(?:[0-9０-９]{1,2}日)?)?|年代|世紀|bc|bce)|[0-9０-９]{1,2}月|[0-9０-９]{1,4})(?:頃|まで)?(?![0-9０-９]|条)/giu, "");
+
+  // Remove explicit year/century annotations while preserving durations such
+  // as "10年任期".
+  title = title.replace(/((?:紀元前|前)?[0-9０-９]{1,7}(?:[〜～~-][0-9０-９]{1,7})?)(年代|年紀|世紀|年|bc|bce)(?:中頃|末頃|初頭|初期|前半|後半|頃|ごろ|まで)?(?:から|に|の)?/giu,
+    (match, _number, unit, offset, source) => {
+      const following = source.slice(offset + match.length);
+      if (unit === "年" && /^(?:間|任期|ぶり)/u.test(following)) return match;
+      return "";
+    });
+
+  // Month/day dates may appear without a range marker, usually in parentheses.
+  title = title.replace(/(^|[^0-9０-９])([0-9０-９]{1,4}[\/／][0-9０-９]{1,2}(?:[\/／][0-9０-９]{1,2})?)(?![0-9０-９])/gu, "$1");
+  title = title.replace(/(^|[^0-9０-９])[0-9０-９]{1,2}[\/／](?![0-9０-９])/gu, "$1");
+  // Some source rows omit 年 after an inline year (for example, "就任1897").
+  // Strip isolated three- or four-digit years, while keeping numbered names,
+  // article counts, ages, and quantities intact.
+  title = title.replace(/(?<![0-9０-９])([0-9０-９]{3,4})(?![0-9０-９])/gu, (match, _digits, offset, source) => {
+    if (source[offset - 1] === "第") return match;
+    const following = source.slice(offset + match.length);
+    if (/^\s*(?:世|代|回|次|条|ヵ国|カ国|歳|人|名|件|個|項|位|号|ヵ所|カ所)/u.test(following)) return match;
+    return "";
+  });
+  title = title.replace(/元年(?:頃|まで)?/gu, "");
+  title = title.replace(/^(?:この年|同年)[、，]\s*/u, "");
+  title = title.replace(/まで(?=\s*[0-9０-９]*回)/gu, "");
+  title = title.replace(/([。．、，])\s*(?:まで|から|帰着|就任|即位|完成|成立|発効|終結|離脱)(?=$|[）)])/gu, "$1");
+
+  title = title.replace(/[（(]([^（）()]*)[）)]/gu, (whole, content) => {
+    const remaining = content.trim();
+    if (!remaining || /^[～〜~]+$/u.test(remaining) || /^(?:説も有力|説もあり|とも|就任|即位|完成|成立|発効|帰着|終結|離脱|滅亡は)$/u.test(remaining)) return "";
+    if (remaining.length < 24 && /(?:は|が|を|の|に|から)$/u.test(remaining)) return "";
+    return `${whole[0]}${remaining}${whole.at(-1)}`;
+  });
+
+  title = title
+    .replace(/[ \t　]+/gu, " ")
+    .replace(/([。、])\s+/gu, "$1")
+    .replace(/。+[、，]/gu, "。")
+    .replace(/[、，]{2,}/gu, "、")
+    .replace(/(^[\s、，。・;；:：]+|[\s、，。・;；:：]+$)/gu, "");
+  return /[A-Za-zぁ-ゖァ-ヶ一-龠]/u.test(title) ? title : "";
 }
 
 function scopeForYear(year, field) {
@@ -656,7 +716,7 @@ function createRound() {
     segment.classList.toggle("is-done", index < game.roundNumber);
     segment.classList.toggle("is-current", index === game.roundNumber - 1);
   });
-  el.targetTitle.textContent = target.title;
+  el.targetTitle.textContent = target.displayTitle;
   el.targetRegion.textContent = `${target.region} ／ ${target.theme}`;
   el.answerPanel.hidden = true;
   el.submitAnswer.hidden = false;
@@ -694,7 +754,7 @@ function renderSlot(button, event, side) {
   }
   const title = document.createElement("span");
   title.className = "slot-event-title";
-  title.textContent = event.title;
+  title.textContent = event.displayTitle;
   button.append(title);
   if (game.answered) {
     const date = document.createElement("span");
@@ -702,7 +762,7 @@ function renderSlot(button, event, side) {
     date.textContent = formatRevealDate(event, [game.current.target, ...game.current.options]);
     button.append(date);
   }
-  button.setAttribute("aria-label", `${side}の札：${event.title}${game.answered ? `、${formatRevealDate(event, [game.current.target, ...game.current.options])}` : ""}`);
+  button.setAttribute("aria-label", `${side}の札：${event.displayTitle}${game.answered ? `、${formatRevealDate(event, [game.current.target, ...game.current.options])}` : ""}`);
 }
 
 function renderOptions() {
@@ -718,7 +778,7 @@ function renderOptions() {
     main.className = "option-main";
     const title = document.createElement("span");
     title.className = "option-title";
-    title.textContent = event.title;
+    title.textContent = event.displayTitle;
     main.append(title);
     if (game.answered) {
       const date = document.createElement("span");
@@ -766,7 +826,7 @@ function updatePlacementControls() {
   el.putRight.disabled = game?.answered || !selected;
   el.leftSlot.disabled = game?.answered;
   el.rightSlot.disabled = game?.answered;
-  if (selected) el.selectionHint.textContent = `${selected.title}。左か右を選択`;
+  if (selected) el.selectionHint.textContent = `${selected.displayTitle}。左か右を選択`;
   else if (game?.left && game?.right) el.selectionHint.textContent = "2枚を配置済み。答え合わせ";
   else el.selectionHint.textContent = "候補の札を選択";
   el.submitAnswer.disabled = game?.answered || !game?.left || !game?.right;
@@ -829,7 +889,7 @@ function renderReview(target, options, left, right) {
     role.textContent = event.id === target.id ? "お題" : event.id === left.id ? "左の札" : event.id === right.id ? "右の札" : "候補";
     const title = document.createElement("span");
     title.className = "review-title";
-    title.textContent = event.title;
+    title.textContent = event.displayTitle;
     const date = document.createElement("time");
     date.className = "review-date";
     date.textContent = formatRevealDate(event, entries);
@@ -879,7 +939,7 @@ function renderGameSummary() {
     number.textContent = `R${round.number}`;
     const target = document.createElement("strong");
     target.className = "summary-round-target";
-    target.textContent = round.target.title;
+    target.textContent = round.target.displayTitle;
     const result = document.createElement("span");
     result.className = `summary-round-result ${round.correct ? "is-correct" : "is-wrong"}`;
     result.textContent = round.correct ? "正解" : "不正解";
@@ -901,7 +961,7 @@ function renderGameSummary() {
         : event.id === round.right.id ? "右の札" : "";
       const title = document.createElement("span");
       title.className = "round-summary-title";
-      title.textContent = event.title;
+      title.textContent = event.displayTitle;
       const date = document.createElement("time");
       date.className = "round-summary-date";
       date.textContent = formatRevealDate(event, ordered);
