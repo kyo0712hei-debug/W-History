@@ -10,7 +10,7 @@
   <script src="supabase-config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="game.js" defer></script>
-  <style>     .home-stage .stage-card {       width: clamp(150px, 20vw, 260px);       height: clamp(205px, 31vw, 360px);       padding: 28px 24px;       display: grid;       place-items: center;       color: #382832;       text-align: center;       font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;       font-size: clamp(16px, 2vw, 25px);       font-weight: 700;       line-height: 1.45;       border-radius: 20px;     }     .home-stage .stage-card::before { z-index: 0; inset: 14px; border-radius: 13px; }     .home-stage .stage-card span { position: relative; z-index: 1; }     .home-stage .stage-card-left { left: 2%; transform: translateY(-12%) rotate(-11deg); }     .home-stage .stage-card-center { color: #21182f; transform: translateY(0) rotate(2deg); }     .home-stage .stage-card-right { right: 2%; transform: translateY(-11%) rotate(10deg); }     @media (max-width: 1060px) {       .home-stage .stage-card {         width: clamp(125px, 17vw, 190px);         height: clamp(175px, 23vw, 270px);         padding: 20px 14px;         font-size: clamp(13px, 1.8vw, 19px);       }       .home-stage .stage-card-left { left: 3%; }       .home-stage .stage-card-right { right: 3%; }     }     @media (max-width: 720px) {       .home-stage { min-height: 250px; }       .home-stage .stage-card {         width: clamp(78px, 25vw, 112px);         height: clamp(112px, 36vw, 152px);         padding: 12px 8px;         font-size: clamp(10px, 3vw, 14px);         border-radius: 9px;       }       .home-stage .stage-card::before { inset: 7px; border-radius: 5px; }       .home-stage .stage-card-left { left: 8%; transform: translateY(-13%) rotate(-11deg); }       .home-stage .stage-card-center { transform: translateY(2%) rotate(2deg); }       .home-stage .stage-card-right { right: 8%; transform: translateY(-12%) rotate(10deg); }     }   </style> </head>
+  </head>
 <body>
   <div class="app-shell" id="top">
     <header class="site-header">
@@ -40,9 +40,9 @@
           <div class="stage-orbit orbit-one" aria-hidden="true"></div>
           <div class="stage-orbit orbit-two" aria-hidden="true"></div>
           <div class="stage-axis" aria-hidden="true"></div>
-          <div class="stage-card stage-card-left"><span>トランプ関税開始。</span></div>
-          <div class="stage-card stage-card-center"><span>アメリカ、ベネズエラに侵攻。</span></div>
-          <div class="stage-card stage-card-right"><span>イラン戦争勃発。</span></div>
+          <div class="stage-card stage-card-left"><span>トランプ関税開始</span></div>
+          <div class="stage-card stage-card-center"><span>アメリカ、<br>ベネズエラに侵攻</span></div>
+          <div class="stage-card stage-card-right"><span>イラン戦争勃発</span></div>
         </section>
 
         <aside class="home-tools">
