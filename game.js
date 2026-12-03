@@ -7,6 +7,18 @@ const SCOPE_LABELS = {
   modernization: "近代化と私たち",
   "international-order": "国際秩序の変化や大衆化",
   globalization: "グローバル化と私たち",
+  "eighteenth-century": "18世紀の世界とアジア",
+  "industrial-revolution": "産業革命・アメリカ独立前後",
+  "french-revolution": "フランス革命・ナポレオン前後",
+  "vienna-order": "ウィーン体制・国民国家",
+  imperialism: "産業化・帝国主義前後",
+  "world-war-one": "第一次大戦・戦後秩序",
+  "mass-society": "大衆社会・世界恐慌",
+  "world-war-two": "第二次大戦・戦後改革",
+  "early-cold-war": "冷戦開始・脱植民地化",
+  "cold-war-growth": "冷戦・高度経済成長",
+  "cold-war-end": "新自由主義・冷戦終結",
+  "globalization-era": "冷戦後のグローバル化",
   prehistory: "先史・人類の歩み",
   "west-asia": "西アジア・エジプト",
   "south-asia": "南アジア",
@@ -16,7 +28,14 @@ const SCOPE_LABELS = {
   "islamic-world": "イスラーム世界",
   europe: "ヨーロッパ",
   americas: "アメリカ大陸",
-  africa: "アフリカ"
+  africa: "アフリカ",
+  oceania: "オセアニア",
+  "cross-regional": "交易・交流・地域横断"
+};
+const CURRICULUM_SCOPE_UNITS = {
+  modernization: "B",
+  "international-order": "C",
+  globalization: "D"
 };
 
 let events = [];
@@ -59,14 +78,16 @@ async function initialize() {
     events = window.HASAME_INLINE_EVENTS.map(normalizeEvent);
   } else {
     try {
-      const response = await fetch("data/events.json");
-      if (!response.ok) throw new Error(`イベントデータを読み込めません (${response.status})`);
-      const rows = await response.json();
-      events = rows.map(normalizeEvent);
-      try {
-        const extra = await fetch("data/pre-modern-events.json");
-        if (extra.ok) events.push(...(await extra.json()).map(normalizeEvent));
-      } catch {}
+      const paths = [
+        "data/events.json",
+        "data/pre-modern-events.json",
+        "data/curriculum-supplements.json"
+      ];
+      const responses = await Promise.all(paths.map((path) => fetch(path)));
+      const failed = responses.find((response) => !response.ok);
+      if (failed) throw new Error(`イベントデータを読み込めません (${failed.status})`);
+      const datasets = await Promise.all(responses.map((response) => response.json()));
+      events = datasets.flat().map(normalizeEvent);
       if (events.length < CARDS_PER_SIDE * 2 + 1) throw new Error("イベントデータが足りません。");
     } catch (error) {
       showToast("イベントデータを読み込めません。ローカルサーバーから開いてください。");
@@ -76,8 +97,10 @@ async function initialize() {
 
   if (window.HASAME_PREVIEW) {
     const availableScopes = new Set(events.map((event) => event.scope));
+    const availableUnits = new Set(events.map((event) => event.unit));
     [...el.scopeSelect.options].forEach((option) => {
-      if (option.value !== "all" && !availableScopes.has(option.value)) {
+      const parentUnit = CURRICULUM_SCOPE_UNITS[option.value];
+      if (option.value !== "all" && !availableScopes.has(option.value) && !(parentUnit && availableUnits.has(parentUnit))) {
         option.disabled = true;
         option.textContent += "（未収録）";
       }
@@ -91,14 +114,26 @@ function normalizeEvent(event) {
   const year = Number(event.year ?? match?.[1] ?? 0);
   const month = event.month ?? (match?.[2] ? Number(match[2]) : null);
   const day = event.day ?? (match?.[3] ? Number(match[3]) : null);
-  return { ...event, year, month, day, scope: event.scope || scopeForYear(year, event.field) };
+  const scope = event.scope || scopeForYear(year, event.field);
+  const unit = event.unit || (year >= 1700 && year < 1914 ? "B" : year < 1947 && year >= 1914 ? "C" : year >= 1947 ? "D" : null);
+  return { ...event, year, month, day, scope, unit };
 }
 
 function scopeForYear(year, field) {
-  if (year < 1700) return field || "prehistory";
-  if (year < 1914) return "modernization";
-  if (year < 1947) return "international-order";
-  return "globalization";
+  if (field) return field;
+  if (year < 1700) return "cross-regional";
+  if (year < 1760) return "eighteenth-century";
+  if (year < 1789) return "industrial-revolution";
+  if (year < 1816) return "french-revolution";
+  if (year < 1849) return "vienna-order";
+  if (year < 1914) return "imperialism";
+  if (year < 1924) return "world-war-one";
+  if (year < 1939) return "mass-society";
+  if (year < 1947) return "world-war-two";
+  if (year < 1961) return "early-cold-war";
+  if (year < 1980) return "cold-war-growth";
+  if (year < 1992) return "cold-war-end";
+  return "globalization-era";
 }
 
 function bindEvents() {
@@ -556,7 +591,8 @@ function startGame({ mode = "solo", seed = null, scope = "all" } = {}) {
     showToast("イベントデータを読み込めません。ローカルサーバーから開いてください。");
     return;
   }
-  const pool = scope === "all" ? events : events.filter((event) => event.scope === scope);
+  const parentUnit = CURRICULUM_SCOPE_UNITS[scope];
+  const pool = scope === "all" ? events : events.filter((event) => parentUnit ? event.unit === parentUnit : event.scope === scope);
   const possible = pool.filter((target) => {
     const beforeCount = pool.filter((event) => event.id !== target.id && canCompare(event, target) && eventTime(event) < eventTime(target)).length;
     const afterCount = pool.filter((event) => event.id !== target.id && canCompare(event, target) && eventTime(event) > eventTime(target)).length;
@@ -939,29 +975,46 @@ async function finishRankedGame() {
 }
 
 function canCompare(a, b) {
-  if (a.year !== b.year) return true;
-  if (a.month == null || b.month == null) return false;
-  if (a.month !== b.month) return true;
-  if (a.day == null || b.day == null) return false;
-  return a.day !== b.day;
+  const [aStart, aEnd] = eventBounds(a);
+  const [bStart, bEnd] = eventBounds(b);
+  return aEnd <= bStart || bEnd <= aStart;
 }
 
 function eventTime(event) {
   if (event.sortValue != null) return Number(event.sortValue);
-  const year = Number(event.year);
-  if (event.month == null) return year + 0.5;
-  if (event.day == null) return year + ((event.month - 0.5) / 12);
-  const daysInMonth = new Date(Date.UTC(Math.abs(year), event.month, 0)).getUTCDate();
-  const dayFraction = ((event.month - 1) + ((event.day - 0.5) / daysInMonth)) / 12;
-  return year + dayFraction;
+  const [start, end] = eventBounds(event);
+  return (start + end) / 2;
+}
+
+function astronomicalYear(year) {
+  return year < 0 ? year + 1 : year;
+}
+
+function eventBounds(event) {
+  if (event.rangeStartYear != null && event.rangeEndYear != null) {
+    const start = astronomicalYear(Number(event.rangeStartYear));
+    const end = astronomicalYear(Number(event.rangeEndYear)) + 1;
+    return [start, end];
+  }
+
+  const year = astronomicalYear(Number(event.year));
+  if (event.month == null) return [year, year + 1];
+  const month = Number(event.month);
+  const start = year + (month - 1) / 12;
+  if (event.day == null) return [start, year + month / 12];
+  const daysInMonth = new Date(Date.UTC(Math.abs(year), month, 0)).getUTCDate();
+  const dayStart = start + (Number(event.day) - 1) / (12 * daysInMonth);
+  return [dayStart, dayStart + 1 / (12 * daysInMonth)];
 }
 
 function formatYear(event) {
+  if (event.dateLabel) return event.dateLabel;
   const base = event.year < 0 ? `紀元前${Math.abs(event.year)}年` : `${event.year}年`;
   return event.dateQualifier ? `${base}${event.dateQualifier}` : base;
 }
 
 function formatRevealDate(event, context) {
+  if (event.dateLabel) return formatYear(event);
   const sameYear = context.filter((other) => other.id !== event.id && other.year === event.year);
   if (!sameYear.length || event.month == null) return formatYear(event);
   const sameMonth = sameYear.some((other) => other.month === event.month);
