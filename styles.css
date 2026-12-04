@@ -92,6 +92,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .mode-tag { position: relative; z-index: 1; color: #d2c4ff; font-size: 10px; font-weight: 850; letter-spacing: .16em; }
 .mode-online { background: linear-gradient(145deg, #3e5795, #30245d 68%, #241b4c); }
 .mode-online .mode-tag { color: #bfd9ff; }
+.mode-causal { min-height: 105px; color: #f3fffa; text-decoration: none; background: linear-gradient(145deg, #285c52, #173c43 75%); }
+.mode-causal .mode-tag { color: #bce8d8; }
 
 .home-stage { min-width: 0; min-height: 510px; position: relative; display: grid; place-items: center; isolation: isolate; }
 .home-stage::before { position: absolute; z-index: -2; width: min(70%, 360px); aspect-ratio: 1; content: ""; background: radial-gradient(circle, rgb(119 86 196 / 30%), rgb(69 47 120 / 12%) 48%, transparent 72%); filter: blur(5px); }
@@ -296,6 +298,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .mode-card { min-height: 119px; padding: 13px; border-radius: 12px; }
   .mode-card strong { font-size: clamp(18px, 4.8vw, 22px); }
   .mode-tag { font-size: 8px; }
+  .mode-causal { grid-column: 1 / -1; min-height: 70px; }
   .home-stage { min-height: 226px; order: 2; }
   .stage-orbit { width: 72%; }
   .orbit-two { width: 55%; }
