@@ -348,7 +348,7 @@
 710,31bc,アクティウムの海戦で、オクタウィアヌスがアントニウスとクレオパトラの連合軍を破る,registered,yh-21627a4157297,cross-regional,year,,,,
 712,30bc,プトレマイオス朝エジプトの滅亡,registered,yh-245ea5753e76a,west-asia,year,,,,
 714,27bc,オクタウィアヌス、アウグストゥスとなる,registered,yh-1eb105cb30d58,cross-regional,year,,,,
-715,27bc,〃,registered,yh-c9de44c949fc5,cross-regional,year,,,,
+715,27bc,〃,excluded,,,,,,,日付見出し（出来事ではない）
 716,27bc,ローマ帝国による「ローマの平和」が実現,registered,yh-6c14726dd2e13,europe,year,,,,
 718,19bc,ウェルギリウス没,registered,yh-1e8927f7c536f,cross-regional,year,,,,
 720,8bc,ホラティウス没,registered,yh-2383bbdb02d34,cross-regional,year,,,,
@@ -370,8 +370,8 @@
 751,48,南匈奴が漢に降る,registered,yh-dd1d34a6680f3,central-asia,year,,,,
 753,51-57,パウロ、ローマ帝国でキリスト教伝道,registered,yh-0ac3b21746748,europe,range,,,,
 755,57,倭人の奴国王、後漢の光武帝に遣使。金印を授かる,registered,yh-4336d55ce01a2,east-asia,year,,,,
-756,57,1世紀中頃,registered,yh-584828786ec07,cross-regional,year,,,,
-757,57,北インドにクシャーナ朝が成立。都プルシャプラ,registered,yh-7181821b76f46,south-asia,year,,,,
+756,1世紀中頃,1世紀中頃,excluded,,,,,,,日付見出し（出来事ではない）
+757,1世紀中頃,北インドにクシャーナ朝が成立。都プルシャプラ,registered,yh-7181821b76f46,south-asia,range,,,,
 759,1世紀,中頃、インド、ローマ間の季節風貿易さかんになる。『エリュトゥラー海案内記』が編まれる,registered,yh-224dc6ed16db7,south-asia,range,,,,
 761,60*,ブリタニアで反ローマ暴動,registered,yh-5c72dcb65c486,europe,year,,,,
 763,64 7,ネロ、ローマの大火を口実にキリスト教徒を迫害。ペテロらが殉教,registered,yh-6fac57d0d988e,europe,month,,,,
@@ -390,13 +390,13 @@
 789,97,後漢の甘英を西方に派遣。安息国を通り、条支国に達する,registered,yh-b52c77d85215a,east-asia,year,,,,
 791,98 1,トラヤヌス帝。ローマ帝国領、最大となる,registered,yh-005114714ca39,europe,month,,,,
 793,98*,タキトゥス没、『ゲルマニア』刊行,registered,yh-f9dcb7f8c48aa,cross-regional,year,,,,
-794,98*,1世紀末頃,registered,yh-71cbfcc07dc66,cross-regional,year,,,,
-795,98*,インドシナ半島南部に扶南成立。東南アジアのインド化始まる,registered,yh-ddef3c0764153,south-asia,year,,,,
+794,1世紀末頃,1世紀末頃,excluded,,,,,,,日付見出し（出来事ではない）
+795,1世紀末頃,インドシナ半島南部に扶南成立。東南アジアのインド化始まる,registered,yh-ddef3c0764153,south-asia,range,,,,
 797,1世紀,この頃東南アジア、ローマと交易。扶南のオケオ遺跡,registered,yh-c45df438e085c,south-asia,range,,,,
 799,1世紀,インドで大乗仏教が起こる。仏像が作られるようになる,registered,yh-79ae988b06395,south-asia,range,,,,
-800,1世紀,1-3世紀,registered,yh-481925367b657,cross-regional,range,,,,
-801,1世紀,北インドのガンダーラで仏教美術栄える,registered,yh-bfb4c437d8b0e,south-asia,range,,,,
-802,1世紀,２世紀▲,excluded,,,,,,,世紀別・年代別の移動用見出し
+800,1-3世紀,1-3世紀,excluded,,,,,,,日付見出し（出来事ではない）
+801,1-3世紀,北インドのガンダーラで仏教美術栄える,registered,yh-bfb4c437d8b0e,south-asia,range,,,,
+802,1-3世紀,２世紀▲,excluded,,,,,,,世紀別・年代別の移動用見出し
 804,101,トラヤヌス、ダキア遠征を開始（～106）。属州とする,registered,yh-3904058960f6c,cross-regional,year,,,,
 806,105*,後漢の蔡倫が紙を作ったとされる（後漢書）,registered,yh-06990fe5e7ca8,east-asia,year,,,,
 808,106-130*,デカン高原のサータヴァーハナ朝、都プラティシュターナ。クシャーナ朝と対抗,registered,yh-ea5b71480857c,cross-regional,range,,,,
@@ -406,8 +406,8 @@
 816,118,ハドリアヌス帝、ローマのパンテオンの再建に着手,registered,yh-3ba019142a16e,europe,year,,,,
 818,121*,中国最古の字典『説文解字』、この頃完成,registered,yh-868d4cca4a640,east-asia,year,,,,
 820,122,ハドリアヌス帝、ブリタニアに長城を築く,registered,yh-ed85b93cb978c,cross-regional,year,,,,
-821,122,130*-170*,registered,yh-6eedbe17dcb2a,cross-regional,year,,,,
-822,122,北西インドのクシャーナ朝、カニシカ王の許で全盛期に,registered,yh-4117bf8964580,south-asia,year,,,,
+821,130*-170*,130*-170*,excluded,,,,,,,日付見出し（出来事ではない）
+822,130*-170*,北西インドのクシャーナ朝、カニシカ王の許で全盛期に,registered,yh-4117bf8964580,south-asia,range,,,,
 824,131-135,ハドリアヌス、第２次ユダヤ戦争,registered,yh-647e6c1ddee2a,west-asia,range,,,,
 826,138 7,ローマ、アントニヌス＝ピウス帝（～161）,registered,yh-1f7519b728952,europe,month,,,,
 828,2世紀,中頃 クシャーナ朝でナーガールジュナが大乗仏教理論を大成,registered,yh-f6d01cf687074,cross-regional,range,,,,
@@ -475,9 +475,9 @@
 949,353 3/3,王羲之、蘭亭序を書く,registered,yh-204b7b15665b1,cross-regional,day,,,,
 951,361 11,ユリアヌス帝即位（～363）。同年、宗教寛容令を出し、キリスト教公認を取り消す,registered,yh-9df7ed939ef82,cross-regional,month,,,,
 953,372,高句麗に仏教が伝わる,registered,yh-31ad43fa1f331,cross-regional,year,,,,
-954,372,376*-414*,registered,yh-7502323601d3c,cross-regional,year,,,,
-955,372,インドのグプタ朝、チャンドラグプタ２世時代,registered,yh-3f61589c57f83,south-asia,year,,,,
-956,372,グプタ朝宮廷で詩人カーリダーサが活躍。『シャクンタラー』,registered,yh-33bc62feb6129,south-asia,year,,,,
+954,376*-414*,376*-414*,excluded,,,,,,,日付見出し（出来事ではない）
+955,376*-414*,インドのグプタ朝、チャンドラグプタ２世時代,registered,yh-3f61589c57f83,south-asia,range,,,,
+956,376*-414*,グプタ朝宮廷で詩人カーリダーサが活躍。『シャクンタラー』,registered,yh-33bc62feb6129,south-asia,range,,,,
 958,376,西ゴート人、ドナウ川を越え、ローマに侵入。ゲルマン人の大移動始まる,registered,yh-4b3e89628a2f6,europe,year,,,,
 960,378,ヴァレンス帝、アドリアノープルの戦いで西ゴート人と戦い敗れる,registered,yh-e4226d74351b3,cross-regional,year,,,,
 962,380 2/28,テオドシウス帝、キリスト教の国教化を定める,registered,yh-b9e7c07744f4b,cross-regional,day,,,,
@@ -1106,8 +1106,8 @@
 2176,1541 11/20,カルヴァン、ジュネーヴで神権政治を行う,registered,yh-87fa390c25f31,cross-regional,day,,,,
 2178,1541,ミケランジェロ、「最後の審判」を完成,registered,yh-357718a443b40,cross-regional,year,,,,
 2180,1542,ラス＝カサス、『インディアスの破壊についての簡潔な報告』をカルロス１世に提出,registered,yh-61bca52a018a6,cross-regional,year,,,,
-2181,1542,1543/5/24,registered,yh-5c2a821f6a256,cross-regional,year,,,,
-2182,1542,コペルニクス死去。死後、地動説公表される,registered,yh-bf30b613c60aa,cross-regional,year,,,,
+2181,1543/5/24,1543/5/24,excluded,,,,,,,日付見出し（出来事ではない）
+2182,1543/5/24,コペルニクス死去。死後、地動説公表される,registered,yh-bf30b613c60aa,cross-regional,day,,,,
 2184,1543 8/25,ポルトガル人、種子島に漂着。鉄砲（火砲伝来,registered,yh-df45fda5685b4,europe,day,,,,
 2186,1545 4,南米ボリビアでポトシ銀山の採掘始まる,registered,yh-7f5be85912751,americas,month,,,,
 2188,1545 12,ローマ教皇パウルス３世、トリエント公会議召集 ～１５６３年まで,registered,yh-0fd52f393aa66,europe,month,,,,
@@ -1271,8 +1271,8 @@
 2498,1669,ハンザ同盟の最後の総会。ハンザ、消滅する,registered,yh-09a0bc3088ecd,cross-regional,year,,,,
 2500,1670 5/20,チャールズ２世とルイ１４世のドーヴァーの密約,registered,yh-b28583dfcf405,cross-regional,day,,,,
 2502,1670,ロシアでステンカ＝ラージンの反乱,registered,yh-314db6bc14b34,europe,year,,,,
-2503,1670,1672 3,registered,yh-805fe81d99b01,cross-regional,year,,,,
-2504,1670,第３次英蘭戦争とオランダ侵略戦争が始まる,registered,yh-7305d9ac8d595,europe,year,,,,
+2503,1672 3~4,1672 3~4,excluded,,,,,,,日付見出し（出来事ではない）
+2504,1672 3~4,第３次英蘭戦争とオランダ侵略戦争が始まる,registered,yh-7305d9ac8d595,europe,month-range,,,,
 2506,1673,呉三桂ら、三藩の乱を起こす,registered,yh-61100bbdea995,cross-regional,year,,,,
 2508,1673,イギリス議会、審査法を制定,registered,yh-45c53bac83a7f,europe,year,,,,
 2510,1673,フランス、ポンディシェリ・シャンデルナゴルを購入,registered,yh-001c5e6c3dbbc,europe,year,,,,
@@ -1447,8 +1447,8 @@
 2846,1791 8/23,ハイチでトゥーサン＝ルヴェルチュールの黒人反乱始まる,registered,yh-74d0be348e305,french-revolution,day,,,,
 2848,1791 8/27,ピルニッツ宣言,registered,yh-eeac05bb8ea25,french-revolution,day,,,,
 2850,1791 9/3,フランス、１７９１年憲法成立,registered,yh-4d478f05d0fc1,french-revolution,day,,,,
-2851,1791 9/3,1791 9/,registered,yh-977320f0d6dd5,french-revolution,day,,,,
-2852,1791 9/3,フランス、オランプ＝ド＝グージュ、『女性の権利宣言』を発表,registered,yh-b49675f0fc6ce,french-revolution,day,,,,
+2851,1791 9/,1791 9/,excluded,,,,,,,日付見出し（出来事ではない）
+2852,1791 9/,フランス、オランプ＝ド＝グージュ、『女性の権利宣言』を発表,registered,yh-b49675f0fc6ce,french-revolution,month,,,,
 2854,1791 10/1,フランス、立法議会開会,registered,yh-9dd3305879ad0,french-revolution,day,,,,
 2856,1791 12/15,アメリカ、憲法修正第１条～１０条（権利章典）発効,registered,yh-9182099821c65,french-revolution,day,,,,
 2858,1792 3/16,スウェーデン国王グスタフ３世、仮面舞踏会で銃撃される,registered,yh-939616c8793e3,french-revolution,day,,,,
@@ -1503,8 +1503,8 @@
 2956,1799 12/24,統領政府成立。ナポレオン、第一統領となる,registered,yh-57b5a53f9c293,french-revolution,day,,,,
 2958,1799*,この年、オランダ東インド会社解散,registered,yh-b96d089067a0f,french-revolution,year,,,,
 2960,1799*,この年、ラホールにシク王国成立,registered,yh-671499c53143d,french-revolution,year,,,,
-2961,1799*,1800-1-1,registered,yh-f2700b57a3380,french-revolution,year,,,,
-2962,1799*,ロバート＝オーウェン、ニューラナークで社会改良実験を開始,registered,yh-84c070004f6d6,french-revolution,year,,,,
+2961,1800-1-1,1800-1-1,excluded,,,,,,,日付見出し（出来事ではない）
+2962,1800-1-1,ロバート＝オーウェン、ニューラナークで社会改良実験を開始,registered,yh-84c070004f6d6,french-revolution,day,,,,
 2964,1800 2/13,フランス銀行設立,registered,yh-fb0a371142fc2,french-revolution,day,,,,
 2966,1800 5/8,ナポレオン、第２回イタリア遠征。アルプスを越えオーストリア軍を攻撃,registered,yh-fc490fbe6ef69,french-revolution,day,,,,
 2968,1800 8,ハイチでトゥサン＝ルベルチュールが権力樹立,registered,yh-f07c4244c4d05,french-revolution,month,,,,
@@ -1558,8 +1558,8 @@
 3062,1814 5/17,ノルウェー独立宣言,registered,yh-d2d76eb1b5794,french-revolution,day,,,,
 3064,1814 8/24,米英戦争でイギリス軍、ワシントンを焼き討ち。（2/24 ガンで講和）,registered,yh-20e76b6c20244,french-revolution,day,,,,
 3066,1814 9/18,ウィーン会議、開催,registered,yh-095ef884e4a04,french-revolution,day,,,,
-3067,1814 9/18,1814 10/,registered,yh-00eb7e55e5997,french-revolution,day,,,,
-3068,1814 9/18,イギリスとネパールのグルカ戦争起こる,registered,yh-72d1404f69135,french-revolution,day,,,,
+3067,1814 10/,1814 10/,excluded,,,,,,,日付見出し（出来事ではない）
+3068,1814 10/,イギリスとネパールのグルカ戦争起こる,registered,yh-72d1404f69135,french-revolution,month,,,,
 3070,1814*,イギリス、インドでライヤットワーリー制を導入,registered,yh-c27820cbaec56,french-revolution,year,,,,
 3072,1815 2/26,ナポレオン、エルバ島脱出,registered,yh-c72e094b3fe57,french-revolution,day,,,,
 3074,1815 3/23,イギリス、穀物法制定,registered,yh-01faf64a848d0,french-revolution,day,,,,
@@ -1647,8 +1647,8 @@
 3235,1842 8/29,イギリスと清朝、南京条約を締結,registered,yh-3d1ad14bf676e,vienna-order,day,,,,
 3237,1844 5/24,モールス、ワシントン－ボルチモア間で電信機の実用化に成功,registered,yh-29d7f45bccb5b,vienna-order,day,,,,
 3239,1845 9,アイルランドでジャガイモ飢饉始まる,registered,yh-9831b6009e436,vienna-order,month,,,,
-3240,1845 9,1845 11/,registered,yh-1d6e08aa9dc70,vienna-order,month,,,,
-3241,1845 9,イギリス、上海に租界を設ける,registered,yh-f6a6380ac9f59,vienna-order,month,,,,
+3240,1845 11/,1845 11/,excluded,,,,,,,日付見出し（出来事ではない）
+3241,1845 11/,イギリス、上海に租界を設ける,registered,yh-f6a6380ac9f59,vienna-order,month,,,,
 3243,1845 12/29,アメリカ、テキサスを合併,registered,yh-d662518a87b43,vienna-order,day,,,,
 3245,1845 12,イギリス、北インドで第１次シク戦争,registered,yh-8e819024caec2,vienna-order,month,,,,
 3247,1846 5/13,アメリカ＝メキシコ戦争始まる,registered,yh-97c9106627763,vienna-order,day,,,,
@@ -1684,8 +1684,8 @@
 3306,1852 3,ストウ、『アンクル＝トムの小屋』を発表,registered,yh-51678f633a5c1,imperialism,month,,,,
 3308,1852 12/2,ナポレオン３世が即位。第二帝政始まる,registered,yh-f510763bc3265,imperialism,day,,,,
 3310,1853 3/20,太平天国、南京を占領、天京と改称,registered,yh-f33cb9dc60806,imperialism,day,,,,
-3311,1853 3/20,1853 3/,registered,yh-4586d36fed318,imperialism,day,,,,
-3312,1853 3/20,曾国藩、湘軍（湘勇）を編制,registered,yh-16613b6374916,imperialism,day,,,,
+3311,1853 3/,1853 3/,excluded,,,,,,,日付見出し（出来事ではない）
+3312,1853 3/,曾国藩、湘軍（湘勇）を編制,registered,yh-16613b6374916,imperialism,month,,,,
 3314,1853 4/16,インドの鉄道、ボンベイで開設,registered,yh-9ad25d1ee8225,imperialism,day,,,,
 3316,1853 7/8,ペリー艦隊、浦賀に来港,registered,yh-4731e6543bef7,imperialism,day,,,,
 3318,1853 8/22,ロシアのプチャーチン、長崎に来港,registered,yh-fb1036c61cc1a,imperialism,day,,,,
@@ -1754,18 +1754,18 @@
 3443,1865*,南北戦争終わり、アメリカの産業革命本格化,registered,yh-49a894458eada,imperialism,year,,,,
 3445,1866 6/15,普墺戦争始まる,registered,yh-0920473a95188,imperialism,day,,,,
 3447,1866 9/2,大院君政権の朝鮮、米艦シャーマン号を焼き払う,registered,yh-d629070a9029e,imperialism,day,,,,
-3448,1866 9/2,1866 10/,registered,yh-2c1852c3353e2,imperialism,day,,,,
-3449,1866 9/2,イタリア、オーストリアよりヴェネツィアを併合,registered,yh-74de166955323,imperialism,day,,,,
+3448,1866 10/,1866 10/,excluded,,,,,,,日付見出し（出来事ではない）
+3449,1866 10/,イタリア、オーストリアよりヴェネツィアを併合,registered,yh-74de166955323,imperialism,month,,,,
 3451,1867 3/15,オーストリアとハンガリー王国のアウスグライヒ,registered,yh-85bdcc69a8ae3,imperialism,day,,,,
 3453,1867 3/23,イギリス、選挙法改正(第２回),registered,yh-85703b4ede064,imperialism,day,,,,
 3455,1867 3/30,アメリカ、ロシアよりアラスカを買収,registered,yh-1e6ac4b7d2122,imperialism,day,,,,
-3456,1867 3/30,1867 5/,registered,yh-db7d3bdeee07c,imperialism,day,,,,
-3457,1867 3/30,オレンジ自由国でダイヤモンド鉱発見,registered,yh-709aeb0b75f4c,imperialism,day,,,,
+3456,1867 5/,1867 5/,excluded,,,,,,,日付見出し（出来事ではない）
+3457,1867 5/,オレンジ自由国でダイヤモンド鉱発見,registered,yh-709aeb0b75f4c,imperialism,month,,,,
 3459,1867 6/19,メキシコ皇帝マクシミリアン処刑される,registered,yh-21fe45ba27494,imperialism,day,,,,
 3461,1867 7/1,ビスマルクの主導により北ドイツ連邦成立,registered,yh-3d7784822a225,imperialism,day,,,,
 3463,1867 7/1,カナダ、自治領となる,registered,yh-80871945aad84,imperialism,day,,,,
-3464,1867 7/1,1867 */*,registered,yh-8b8aa3d819f74,imperialism,day,,,,
-3465,1867 7/1,この年、ノーベルがダイナマイトの特許を取得,registered,yh-73040a9687169,imperialism,day,,,,
+3464,1867 */*,1867 */*,excluded,,,,,,,日付見出し（出来事ではない）
+3465,1867 */*,この年、ノーベルがダイナマイトの特許を取得,registered,yh-73040a9687169,imperialism,year,,,,
 3467,1868 1/3,日本、王政復古の宣言。明治維新始まる,registered,yh-3060d55cd3732,imperialism,day,,,,
 3469,1868 1/27,日本、戊辰戦争始まる。～11/6 会津藩降伏,registered,yh-79142e4e9574b,imperialism,day,,,,
 3471,1868 4/25,ハワイに初めて日本人移民が渡航,registered,yh-36de7f7df77da,imperialism,day,,,,
@@ -1821,8 +1821,8 @@
 3570,1878 6/13,ベルリン会議開催。ベルリン条約締結,registered,yh-ee4a241a64163,imperialism,day,,,,
 3572,1878 10/18,ドイツのビスマルク、社会主義者鎮圧法を制定,registered,yh-47e55acefb64e,imperialism,day,,,,
 3574,1878 11/21,第２次アフガン戦争,registered,yh-98dce6493eacc,imperialism,day,,,,
-3575,1878 11/21,1879 1/,registered,yh-2edafa9bffb90,imperialism,day,,,,
-3576,1878 11/21,南アフリカでズールー戦争,registered,yh-9bd67f98dd81c,imperialism,day,,,,
+3575,1879 1/,1879 1/,excluded,,,,,,,日付見出し（出来事ではない）
+3576,1879 1/,南アフリカでズールー戦争,registered,yh-9bd67f98dd81c,imperialism,month,,,,
 3578,1879 4/4,琉球帰属問題。日本が沖縄県を設置,registered,yh-d49857d7ac86e,imperialism,day,,,,
 3580,1879 7/12,ドイツのビスマルク、保護関税法を制定,registered,yh-3c6d959745326,imperialism,day,,,,
 3582,1879 10/7,独墺同盟締結,registered,yh-537de71f5d8b2,imperialism,day,,,,
@@ -1876,8 +1876,8 @@
 3677,1891 5/11,ロシア皇太子ニコライ、日本で遭難（大津事件）,registered,yh-8afd29f20efe5,imperialism,day,,,,
 3679,1891,ロシア、シベリア鉄道の建設工事開始,registered,yh-38913688adced,imperialism,year,,,,
 3681,1892 7/2,アメリカで人民党結党,registered,yh-88de7615ca2c1,imperialism,day,,,,
-3682,1892 7/2,1892,registered,yh-f320fd3a55658,imperialism,day,,,,
-3683,1892 7/2,フランスでパナマ事件ひろがる,registered,yh-dbbca1beac828,imperialism,day,,,,
+3682,1892~93,1892~93,excluded,,,,,,,日付見出し（出来事ではない）
+3683,1892~93,フランスでパナマ事件ひろがる,registered,yh-dbbca1beac828,imperialism,range,,,,
 3685,1893 1/13,イギリスで独立労働党結成,registered,yh-d5ae4d1294c7b,imperialism,day,,,,
 3687,1893 1/17,ハワイ王国、リリウオカラニが退位し滅亡,registered,yh-6a82fd1da7b08,imperialism,day,,,,
 3689,1893 7/13,フランス軍艦、バンコク砲撃（パークナーム事件）,registered,yh-0aa18819c7996,imperialism,day,,,,
@@ -1923,8 +1923,8 @@
 3769,1898 9/21,戊戌の政変。康有為・梁啓超日本に亡命,registered,yh-1a8c14f43b150,imperialism,day,,,,
 3771,1898 11/16,フランス、清から広州湾を租借,registered,yh-1f0db72d4dade,imperialism,day,,,,
 3773,1898 12/10,米西戦争の講和条約パリ条約,registered,yh-285d453fda0dd,imperialism,day,,,,
-3774,1898 12/10,1898,registered,yh-b7fa0fd2b8b9d,imperialism,day,,,,
-3775,1898 12/10,英・仏・独・露による中国分割が進む,registered,yh-ebd7ce9dd9576,imperialism,day,,,,
+3774,1898~99,1898~99,excluded,,,,,,,日付見出し（出来事ではない）
+3775,1898~99,英・仏・独・露による中国分割が進む,registered,yh-ebd7ce9dd9576,imperialism,range,,,,
 3777,1899 2/4,フィリピン＝アメリカ戦争始まる,registered,yh-209f34e7097c6,imperialism,day,,,,
 3779,1899 4/19,フランス、ラオス保護国化,registered,yh-75a6699d807cc,imperialism,day,,,,
 3781,1899 5/18,第１回ハーグ万国平和会議開催,registered,yh-568cca87bb020,imperialism,day,,,,
@@ -1961,8 +1961,8 @@
 3844,1904 2/10,日露戦争、両国が宣戦布告,registered,yh-8973105e78167,imperialism,day,,,,
 3846,1904 3/8,ニューヨークで女性参政権を求めるデモ実行。国際女性デーの起源(一説による),registered,yh-b74022167d690,imperialism,day,,,,
 3848,1904 4/8,英仏協商成立,registered,yh-1711e7d43a519,imperialism,day,,,,
-3849,1904 4/8,1904 5*,registered,yh-5dfa4b689e98e,imperialism,day,,,,
-3850,1904 4/8,ベトナムのファン＝ボイ＝チャウは維新会を組織,registered,yh-c4b7d13515f83,imperialism,day,,,,
+3849,1904 5*,1904 5*,excluded,,,,,,,日付見出し（出来事ではない）
+3850,1904 5*,ベトナムのファン＝ボイ＝チャウは維新会を組織,registered,yh-c4b7d13515f83,imperialism,month,,,,
 3852,1904 8/22,第１次日韓協約,registered,yh-1d8ff515e831f,imperialism,day,,,,
 3854,1904 8/22,* * *,excluded,,,,,,,世紀別・年代別の移動用見出し
 3856,1905 1/22,ロシアで血の日曜日事件。第１次ロシア革命始まる,registered,yh-5573b726f0ca2,imperialism,day,,,,
@@ -2063,8 +2063,8 @@
 4047,1915 4/22,ドイツ軍、初めて毒ガスを使用,registered,yh-833072282e5c7,world-war-one,day,,,,
 4049,1915 4/24,トルコでアルメニア人虐殺事件起こる,registered,yh-86eacc3a96635,world-war-one,day,,,,
 4051,1915 4/25,英仏、オーストラリア、ニュージーランド連合軍、ガリポリ上陸するも失敗,registered,yh-ef61462a14afc,world-war-one,day,,,,
-4052,1915 4/25,1915 4/,registered,yh-4ed918421ade6,world-war-one,day,,,,
-4053,1915 4/25,イタリア、イギリスなどとのロンドン秘密条約,registered,yh-877d17a17932c,world-war-one,day,,,,
+4052,1915 4/,1915 4/,excluded,,,,,,,日付見出し（出来事ではない）
+4053,1915 4/,イタリア、イギリスなどとのロンドン秘密条約,registered,yh-877d17a17932c,world-war-one,month,,,,
 4055,1915 5/7,ルシタニア号事件,registered,yh-7797cfdbedfae,world-war-one,day,,,,
 4057,1915 5/9,中国、二十一カ条の要求の大筋を受諾。国恥記念日とされる,registered,yh-962ab88d755d2,world-war-one,day,,,,
 4059,1915 5/24,連合国側にイタリアが参戦,registered,yh-db59fca9bbc8d,world-war-one,day,,,,
@@ -2120,8 +2120,8 @@
 4157,1919 3/2,コミンテルン（第三インターナショナル）創立大会,registered,yh-f2411d4c45194,world-war-one,day,,,,
 4159,1919 3/21,インドでローラット法施行,registered,yh-53978f7f07603,world-war-one,day,,,,
 4161,1919 3/23,ムッソリーニ、戦闘者ファッショを結成,registered,yh-2da490cc42fa2,world-war-one,day,,,,
-4162,1919 3/23,1919 3/,registered,yh-15f791cc398f6,world-war-one,day,,,,
-4163,1919 3/23,エジプト、ワフド党による１９１９年革命起こる,registered,yh-e680b32bc4af2,world-war-one,day,,,,
+4162,1919 3/,1919 3/,excluded,,,,,,,日付見出し（出来事ではない）
+4163,1919 3/,エジプト、ワフド党による１９１９年革命起こる,registered,yh-e680b32bc4af2,world-war-one,month,,,,
 4165,1919 4/9,インドでガンディーの指導する非暴力・不服従運動（第１次）起こる,registered,yh-ff74f44ed26f5,world-war-one,day,,,,
 4167,1919 4/12,日本、関東庁と関東軍を設置,registered,yh-42bc305f98b5f,world-war-one,day,,,,
 4169,1919 4/13,インドでアムリットサール事件起こる,registered,yh-ffd609b262d4f,world-war-one,day,,,,
@@ -2310,8 +2310,8 @@
 4532,1935 1/13,ドイツ、住民投票でザール編入を決める,registered,yh-54f57075fffc0,mass-society,day,,,,
 4534,1935 1/15,遵義会議で毛沢東が中国共産党の主導権を握る,registered,yh-f240bdb8a0f82,mass-society,day,,,,
 4536,1935 3/16,ドイツの再軍備宣言,registered,yh-9e2b9e6b40fab,mass-society,day,,,,
-4537,1935 3/16,1935 3/,registered,yh-f6cf43544f6aa,mass-society,day,,,,
-4538,1935 3/16,パフレヴィー朝、国号をペルシャからイランに変更,registered,yh-5bdddae6d7e4b,mass-society,day,,,,
+4537,1935 3/,1935 3/,excluded,,,,,,,日付見出し（出来事ではない）
+4538,1935 3/,パフレヴィー朝、国号をペルシャからイランに変更,registered,yh-5bdddae6d7e4b,mass-society,month,,,,
 4540,1935 4/11,ストレーザ戦線成立,registered,yh-5eac59eb0745c,mass-society,day,,,,
 4542,1935 5/2,仏ソ相互援助条約調印,registered,yh-1bf927e21bbdb,mass-society,day,,,,
 4544,1935 6/10,梅津・何応欽協定締結。日本軍の華北分離工作が進む,registered,yh-68930f41cd627,mass-society,day,,,,
@@ -2324,8 +2324,8 @@
 4558,1935 8/31,アメリカ議会、中立法承認,registered,yh-3909f5aa549eb,mass-society,day,,,,
 4560,1935 9/15,ドイツ、ニュルンベルク法制定。ユダヤ人排斥強まる,registered,yh-2db097b4c05fe,mass-society,day,,,,
 4562,1935 10/3,ムッソリーニ、エチオピア侵入を実行,registered,yh-736d444422478,mass-society,day,,,,
-4563,1935 10/3,1935 10*,registered,yh-cc1a7543d6645,mass-society,day,,,,
-4564,1935 10/3,毛沢東の長征、陝西省呉起鎮に至る,registered,yh-ea2bfd192d5f0,mass-society,day,,,,
+4563,1935 10*,1935 10*,excluded,,,,,,,日付見出し（出来事ではない）
+4564,1935 10*,毛沢東の長征、陝西省呉起鎮に至る,registered,yh-ea2bfd192d5f0,mass-society,month,,,,
 4566,1935 11/3,中国の通貨統一（幣制改革）,registered,yh-92dcd562f244d,mass-society,day,,,,
 4568,1935 11/25,日本、華北に冀東防共自治政府（当初は委員会）を設置,registered,yh-af08188dcdf00,mass-society,day,,,,
 4570,1935 12/9,日本の華北分離工作に抗議し、中国で十二・九学生運動起こる,registered,yh-c32dc92017459,mass-society,day,,,,
@@ -2368,9 +2368,9 @@
 4642,1938 9/29,ミュンヘン会談。英仏、対ドイツ宥和政策をとる,registered,yh-42d8228636f20,mass-society,day,,,,
 4644,1938 10/1,ドイツ軍、ズデーテン進駐,registered,yh-df15e6e4d6011,mass-society,day,,,,
 4646,1938 11/3,近衛文麿内閣、東亜新秩序声明,registered,yh-031b7edcd8ba4,mass-society,day,,,,
-4647,1938 11/3,1938 11/9-11,registered,yh-c4ca4b411230f,mass-society,day,,,,
-4648,1938 11/3,ナチス＝ドイツによるユダヤ人迫害「水晶の夜」,registered,yh-fb75fe7c09778,mass-society,day,,,,
-4650,1938 11/3,* * *,excluded,,,,,,,世紀別・年代別の移動用見出し
+4647,1938 11/9-11,1938 11/9-11,excluded,,,,,,,日付見出し（出来事ではない）
+4648,1938 11/9-11,ナチス＝ドイツによるユダヤ人迫害「水晶の夜」,registered,yh-fb75fe7c09778,mass-society,day-range,https://encyclopedia.ushmm.org/content/en/article/kristallnacht,,,主な事件の期間は米国ホロコースト記念博物館の記述を採用
+4650,1938 11/9-11,* * *,excluded,,,,,,,世紀別・年代別の移動用見出し
 4652,1939 3/15,ドイツ、ベーメン（ボヘミア）・メーレン（モラヴィア）併合,registered,yh-8135150ba967c,world-war-two,day,,,,
 4654,1939 3/28,マドリード陥落。スペイン戦争終わる,registered,yh-594354b122bfa,world-war-two,day,,,,
 4656,1939 4/7,ムッソリーニ、アルバニア併合,registered,yh-0ee62b008e0fc,world-war-two,day,,,,
@@ -2384,8 +2384,8 @@
 4672,1939 12/14,国際連盟、ソ連を除名,registered,yh-84a52fb444302,world-war-two,day,,,,
 4674,1939 12/26,日本、朝鮮植民地で創氏改名の法令公布。(1940/2/11施行),registered,yh-e307b6e001c84,world-war-two,day,,,,
 4675,1939 12/26,* * *,excluded,,,,,,,世紀別・年代別の移動用見出し
-4676,1939 12/26,1940 3,registered,yh-b6f6ff1715695,world-war-two,day,,,,
-4677,1939 12/26,カチンの森事件（ソ連軍によるポーランド将兵の虐殺）,registered,yh-557ec57c818d4,world-war-two,day,,,,
+4676,1940 3~4,1940 3~4,excluded,,,,,,,日付見出し（出来事ではない）
+4677,1940 3~4,カチンの森事件（ソ連軍によるポーランド将兵の虐殺）,registered,yh-557ec57c818d4,world-war-two,month-range,,,,
 4679,1940 3/23,ジンナーが提唱し、全インド＝イスラム連盟がパキスタン決議,registered,yh-0eb0a087925a4,world-war-two,day,,,,
 4681,1940 3/30,汪兆銘、南京国民政府樹立,registered,yh-a5b605075cd09,world-war-two,day,,,,
 4683,1940 4/9,ドイツ軍、デンマーク・ノルウェー侵攻,registered,yh-9fce3de8cb060,world-war-two,day,,,,
@@ -2400,8 +2400,8 @@
 4701,1940 7/11,フランスでペタンを国家元首としヴィシー政府成立,registered,yh-85d40438922b2,world-war-two,day,,,,
 4703,1940 7/21,バルト三国に共産党政権成立,registered,yh-671a0cf72a547,world-war-two,day,,,,
 4705,1940 7/22,第二次近衛内閣成立。「大東亜共栄圏」を喧伝,registered,yh-7cb9168647bd0,world-war-two,day,,,,
-4706,1940 7/22,1940 8/3,registered,yh-ae97c71a2ddf7,world-war-two,day,,,,
-4707,1940 7/22,ソ連、バルト三国併合,registered,yh-02874f84d8bfe,world-war-two,day,,,,
+4706,1940 8/3~6,1940 8/3~6,excluded,,,,,,,日付見出し（出来事ではない）
+4707,1940 8/3~6,ソ連、バルト三国併合,registered,yh-02874f84d8bfe,world-war-two,day-range,,,,
 4709,1940 9/23,日本軍、北部仏印進駐,registered,yh-c8beb683664d7,world-war-two,day,,,,
 4711,1940 9/27,日独伊三国同盟締結,registered,yh-843717f2c06fd,world-war-two,day,,,,
 4713,1940 10/12,大政翼賛会結成,registered,yh-314be8f27888b,world-war-two,day,,,,
@@ -2433,8 +2433,8 @@
 4764,1942 7/26,タイ－ビルマ間の泰緬鉄道建設着手。1943/10/25完成,registered,yh-8da64e987066e,world-war-two,day,,,,
 4766,1942 8/8,ガンディー、「インドを立ち去れ」運動を開始,registered,yh-b349ae5a925a2,world-war-two,day,,,,
 4768,1942 8/13,アメリカ、原子爆弾開発のマンハッタン計画に着手,registered,yh-1acc8e878564f,world-war-two,day,,,,
-4769,1942 8/13,1942 8/,registered,yh-65a9a87bf1378,world-war-two,day,,,,
-4770,1942 8/13,ドイツ軍、スターリングラードを包囲。～1943/2/2,registered,yh-6e730cc086cb3,world-war-two,day,,,,
+4769,1942 8/,1942 8/,excluded,,,,,,,日付見出し（出来事ではない）
+4770,1942 8/,ドイツ軍、スターリングラードを包囲。～1943/2/2,registered,yh-6e730cc086cb3,world-war-two,month,,,,
 4772,1942 10/10,アメリカ、イギリスが中国との不平等条約撤廃を宣言,registered,yh-44a3e87fcabd1,world-war-two,day,,,,
 4773,1942 10/10,* * *,excluded,,,,,,,世紀別・年代別の移動用見出し
 4776,1943 1/9,日本、汪兆銘政府と日華新協定締結。不平等条約の撤廃,registered,yh-201396113bc73,world-war-two,day,,,,
@@ -2711,8 +2711,8 @@
 5316,1965 9/6,インド＝パキスタン戦争（第２次）,registered,yh-d03e3e5e64ca1,cold-war-growth,day,,,,
 5318,1965 9/30,インドネシア、九・三〇事件,registered,yh-fb3ea774f20fa,cold-war-growth,day,,,,
 5320,1965 10/3,アメリカ、改正移民法。移民制限を解除,registered,yh-4629eb2dc2c88,cold-war-growth,day,,,,
-5321,1965 10/3,1965 10~,registered,yh-68dda0804df23,cold-war-growth,day,,,,
-5322,1965 10/3,インドネシアでインドネシア共産党員に対する虐殺続く,registered,yh-ad1bab851eb45,cold-war-growth,day,,,,
+5321,1965 10~,1965 10~,excluded,,,,,,,日付見出し（出来事ではない）
+5322,1965 10~,インドネシアでインドネシア共産党員に対する虐殺続く,registered,yh-ad1bab851eb45,cold-war-growth,month,,,,
 5324,1965 10,イギリス、ザ＝ビートルズ、ＭＢＥ勲章を授与される,registered,yh-ebd6198b15fae,cold-war-growth,month,,,,
 5326,1965 11/10,中国、「『海瑞免官』を評す」発表される（文化大革命の発端）,registered,yh-048668302969b,cold-war-growth,day,,,,
 5327,1965 11/10,* * *,excluded,,,,,,,世紀別・年代別の移動用見出し
@@ -2824,8 +2824,8 @@
 5538,1976 10/6,* * *,excluded,,,,,,,世紀別・年代別の移動用見出し
 5540,1977 1/1,チェコスロヴァキアで憲章７７の発表,registered,yh-48ce80fbfde04,cold-war-growth,day,,,,
 5542,1977 1/20,アメリカ、カーター大統領就任,registered,yh-3ad5c79d4396b,cold-war-growth,day,,,,
-5543,1977 1/20,1977 5/,registered,yh-77210953407a3,cold-war-growth,day,,,,
-5544,1977 1/20,エチオピア＝ソマリア戦争勃発～88,registered,yh-9c0693ae690bc,cold-war-growth,day,,,,
+5543,1977 5/,1977 5/,excluded,,,,,,,日付見出し（出来事ではない）
+5544,1977 5/,エチオピア＝ソマリア戦争勃発～88,registered,yh-9c0693ae690bc,cold-war-growth,month,,,,
 5546,1977 7/21,中国、鄧小平、二度目の復権,registered,yh-42692f4bb14da,cold-war-growth,day,,,,
 5548,1977 8/12,中国、文化大革命の終了を宣言,registered,yh-99d1639523e50,cold-war-growth,day,,,,
 5550,1977 9/7,新パナマ運河条約（運河返還条約）調印,registered,yh-0dca18183f0b5,cold-war-growth,day,,,,
@@ -2854,8 +2854,8 @@
 5596,1979 12/24,ソ連軍のアフガニスタン侵攻,registered,yh-f5ef42d5b0b5c,cold-war-growth,day,,,,
 5597,1979 12/24,* * *,excluded,,,,,,,世紀別・年代別の移動用見出し
 5600,1980 4/18,ローデシアで黒人主権確立しジンバブエ共和国に改称,registered,yh-38ee9ed71c7a0,cold-war-end,day,,,,
-5601,1980 4/18,1980 5/18-27,registered,yh-0f3dbb5bd4d55,cold-war-end,day,,,,
-5602,1980 4/18,韓国で光州事件おきる,registered,yh-347c7711884f7,cold-war-end,day,,,,
+5601,1980 5/18-27,1980 5/18-27,excluded,,,,,,,日付見出し（出来事ではない）
+5602,1980 5/18-27,韓国で光州事件おきる,registered,yh-347c7711884f7,cold-war-end,day-range,,,,
 5604,1980 7/1,ポーランド、グダニスク造船所のスト、全国に拡がる,registered,yh-4bfb37cea6535,cold-war-end,day,,,,
 5606,1980 7/19,モスクワ＝オリンピック開催。米英日など参加拒否,registered,yh-95a6e800fee8c,cold-war-end,day,,,,
 5608,1980 9/1,ポーランドで自主管理労組連帯が結成される,registered,yh-7e6bf0d60847b,cold-war-end,day,,,,
@@ -2892,9 +2892,9 @@
 5673,1986 2/25,ソ連ゴルバチョフ政権、ペレストロイカを開始,registered,yh-b29a7d9d65cec,cold-war-end,day,,,,
 5675,1986 4/26,チェルノブイリ原発事故起きる,registered,yh-4f3371c1def0d,cold-war-end,day,,,,
 5677,1986 12/15,ベトナム、ドイモイに転換,registered,yh-ed34552308839,cold-war-end,day,,,,
-5678,1986 12/15,1986,registered,yh-a4a9ce1e78c49,cold-war-end,day,,,,
-5679,1986 12/15,日本、バブル経済に突入。~９１年,registered,yh-21f55edeb810c,cold-war-end,day,,,,
-5681,1986 12/15,* * *,excluded,,,,,,,世紀別・年代別の移動用見出し
+5678,1986~91,1986~91,excluded,,,,,,,日付見出し（出来事ではない）
+5679,1986~91,日本、バブル経済に突入。~９１年,registered,yh-21f55edeb810c,cold-war-end,range,,,,
+5681,1986~91,* * *,excluded,,,,,,,世紀別・年代別の移動用見出し
 5683,1987 6/29,韓国の六月民主化闘争、大統領直接選挙などを実現,registered,yh-7f1ff4241c752,cold-war-end,day,,,,
 5685,1987 7/15,台湾の蔣経国総統、戒厳令を解除,registered,yh-f2c1f626f3034,cold-war-end,day,,,,
 5687,1987 11/2,中国、趙紫陽総書記就任。政治改革推進,registered,yh-6c6e1db11eccc,cold-war-end,day,,,,
@@ -2950,8 +2950,8 @@
 5787,1991 10/30,パレスチナ問題（中東問題）でマドリード中東和平会議開催,registered,yh-ade2f40e5ed57,cold-war-end,day,,,,
 5789,1991 12/8,独立国家共同体（ＣＩＳ）を創設、ソ連邦解体,registered,yh-2abdcb6d7b937,cold-war-end,day,,,,
 5790,1991 12/8,* * *,excluded,,,,,,,世紀別・年代別の移動用見出し
-5792,1991 12/8,1992 1,registered,yh-5becb2cf966de,cold-war-end,day,,,,
-5793,1991 12/8,中国、鄧小平の南巡講話,registered,yh-12610c74ca0cd,cold-war-end,day,,,,
+5792,1992 1~2,1992 1~2,excluded,,,,,,,日付見出し（出来事ではない）
+5793,1992 1~2,中国、鄧小平の南巡講話,registered,yh-12610c74ca0cd,globalization-era,month-range,,,,
 5795,1992 4/6,ボスニア内戦本格化,registered,yh-c7040a1424f30,globalization-era,day,,,,
 5797,1992 6/15,日本、ＰＫＯ協力法成立。国連平和維持活動に参加容認,registered,yh-672594e1906b7,globalization-era,day,,,,
 5799,1992 10/12,中国、江沢民総書記、社会主義市場経済を決定,registered,yh-284cb9c21c0c4,globalization-era,day,,,,
@@ -3019,8 +3019,8 @@
 5922,2000 9/28,パレスチナでインティファーダ（第２次）起きる,registered,yh-d9a71a9dff46b,globalization-era,day,,,,
 5926,2000 9/28,２１世紀▲,excluded,,,,,,,世紀別・年代別の移動用見出し
 5928,2001 1/20,アメリカ、ブッシュ（Ｇ.Ｗ.）（子）大統領就任,registered,yh-de4c9dd247fb0,globalization-era,day,,,,
-5929,2001 1/20,2001 3/2,registered,yh-6ce7e27949d70,globalization-era,day,,,,
-5930,2001 1/20,アフガニスタンのターリバーン、バーミヤン石仏を破壊,registered,yh-a0c264da3e57e,globalization-era,day,,,,
+5929,2001 3/2~14,2001 3/2~14,excluded,,,,,,,日付見出し（出来事ではない）
+5930,2001 3/2~14,アフガニスタンのターリバーン、バーミヤン石仏を破壊,registered,yh-a0c264da3e57e,globalization-era,day-range,https://whc.unesco.org/en/list/208/,,,3月をUNESCOで確認。細かい期間は年表の記載を使用
 5932,2001 9/11,９.１１同時多発テロ,registered,yh-9800a919b3b58,globalization-era,day,,,,
 5934,2001 10/7,アメリカのアフガニスタン攻撃、アフガニスタン戦争開始,registered,yh-51f2724351848,globalization-era,day,,,,
 5936,2001 12/1,中国、ＷＴＯに加盟,registered,yh-eb1a3a74e9f09,globalization-era,day,,,,
@@ -3037,8 +3037,8 @@
 5958,2004 10/29,ＥＵ憲法調印,registered,yh-9ea15b5f97987,globalization-era,day,,,,
 5960,2004 11/21,ウクライナでオレンジ革命,registered,yh-85880ca228ff4,globalization-era,day,,,,
 5962,2004 12/26,インドネシア、スマトラ島北西部で大地震,registered,yh-aacfa4fbcdefc,globalization-era,day,,,,
-5963,2004 12/26,2005 5,registered,yh-d87703da7b5e2,globalization-era,day,,,,
-5964,2004 12/26,フランス(5/29)、オランダ(6/1)が国民投票でＥＵ憲法批准を否決,registered,yh-ad16107039b78,globalization-era,day,,,,
+5963,2005 5~6,2005 5~6,excluded,,,,,,,日付見出し（出来事ではない）
+5964,2005 5~6,フランス(5/29)、オランダ(6/1)が国民投票でＥＵ憲法批准を否決,registered,yh-ad16107039b78,globalization-era,month-range,,,,
 5966,2005 8/15,インドネシアのアチェ紛争和平成立,registered,yh-f0fe8d1d4fd52,globalization-era,day,,,,
 5968,2005 8/22,イスラエル（シャロン首相）、ガザ地区からの撤退,registered,yh-6d4681d7089f7,globalization-era,day,,,,
 5970,2006 1/25,パレスチナの選挙でハマスが第一党となる,registered,yh-ca44a63028bb9,globalization-era,day,,,,
@@ -3094,8 +3094,8 @@
 6070,2019 6/30,アメリカ大統領トランプ、板門店を訪問,registered,yh-8a68f3726e039,globalization-era,day,,,,
 6072,2019 8/1,アメリカ・ロシア間の中距離核戦力（ＩＮＦ）全廃条約失効,registered,yh-33730245ea4c0,globalization-era,day,,,,
 6074,2020 2/1,イギリスのヨーロッパ連合（ＥＵ）離脱,registered,yh-e54efff580732,globalization-era,day,,,,
-6075,2020 2/1,2020 2~,registered,yh-ff1d0bef655e0,globalization-era,day,,,,
-6076,2020 2/1,新型コロナウィルスによるパンデミック,registered,yh-7c2b50c54f84f,globalization-era,day,,,,
+6075,2020 2~,2020 2~,excluded,,,,,,,日付見出し（出来事ではない）
+6076,2020 2~,新型コロナウィルスによるパンデミック,registered,yh-7c2b50c54f84f,globalization-era,month,,,,
 6078,2020 5/25,アメリカ白人警官による黒人暴行死からＢＬＭ運動起きる,registered,yh-5a148fb11b0d8,globalization-era,day,,,,
 6080,2020 7/1,米国・メキシコ・カナダ協定（ＵＳＭＣＡ）発効,registered,yh-8d04302376c0b,globalization-era,day,,,,
 6082,2020 11/3,アメリカ大統領選挙。民主党バイデンが共和党トランプを破る。21/1/20就任,registered,yh-5b9405dd16e95,globalization-era,day,,,,

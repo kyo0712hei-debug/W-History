@@ -1897,30 +1897,17 @@
     "unit": "B"
   },
   {
-    "id": "yh-977320f0d6dd5",
-    "date": "1791-09-03",
-    "precision": "day",
-    "dateStatus": "historical",
-    "title": "1791 9/",
-    "region": "世界",
-    "scope": "french-revolution",
-    "theme": "社会・文化",
-    "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 2851,
-    "unit": "B"
-  },
-  {
     "id": "yh-b49675f0fc6ce",
-    "date": "1791-09-03",
-    "precision": "day",
-    "dateStatus": "historical",
     "title": "フランス、オランプ＝ド＝グージュ、『女性の権利宣言』を発表",
     "region": "ヨーロッパ",
     "scope": "french-revolution",
     "theme": "社会・文化",
     "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
     "sourceLine": 2852,
-    "unit": "B"
+    "unit": "B",
+    "date": "1791-09",
+    "precision": "month",
+    "dateStatus": "historical"
   },
   {
     "id": "yh-9dd3305879ad0",
@@ -2631,36 +2618,17 @@
     "unit": "B"
   },
   {
-    "id": "yh-f2700b57a3380",
-    "date": "1799",
-    "precision": "year",
-    "dateStatus": "approximate",
-    "dateQualifier": "頃",
-    "rangeStartYear": 1781,
-    "rangeEndYear": 1817,
-    "title": "1800-1-1",
-    "region": "世界",
-    "scope": "french-revolution",
-    "theme": "社会・文化",
-    "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 2961,
-    "unit": "B"
-  },
-  {
     "id": "yh-84c070004f6d6",
-    "date": "1799",
-    "precision": "year",
-    "dateStatus": "approximate",
-    "dateQualifier": "頃",
-    "rangeStartYear": 1781,
-    "rangeEndYear": 1817,
     "title": "ロバート＝オーウェン、ニューラナークで社会改良実験を開始",
     "region": "世界",
     "scope": "french-revolution",
     "theme": "社会・文化",
     "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
     "sourceLine": 2962,
-    "unit": "B"
+    "unit": "B",
+    "date": "1800-01-01",
+    "precision": "day",
+    "dateStatus": "historical"
   },
   {
     "id": "yh-fb0a371142fc2",
@@ -3326,30 +3294,17 @@
     "unit": "B"
   },
   {
-    "id": "yh-00eb7e55e5997",
-    "date": "1814-09-18",
-    "precision": "day",
-    "dateStatus": "historical",
-    "title": "1814 10/",
-    "region": "世界",
-    "scope": "french-revolution",
-    "theme": "社会・文化",
-    "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 3067,
-    "unit": "B"
-  },
-  {
     "id": "yh-72d1404f69135",
-    "date": "1814-09-18",
-    "precision": "day",
-    "dateStatus": "historical",
     "title": "イギリスとネパールのグルカ戦争起こる",
     "region": "ヨーロッパ",
     "scope": "french-revolution",
     "theme": "戦争・紛争",
     "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
     "sourceLine": 3068,
-    "unit": "B"
+    "unit": "B",
+    "date": "1814-10",
+    "precision": "month",
+    "dateStatus": "historical"
   },
   {
     "id": "yh-c27820cbaec56",
@@ -4456,30 +4411,17 @@
     "unit": "B"
   },
   {
-    "id": "yh-1d6e08aa9dc70",
-    "date": "1845-09",
-    "precision": "month",
-    "dateStatus": "historical",
-    "title": "1845 11/",
-    "region": "世界",
-    "scope": "vienna-order",
-    "theme": "社会・文化",
-    "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 3240,
-    "unit": "B"
-  },
-  {
     "id": "yh-f6a6380ac9f59",
-    "date": "1845-09",
-    "precision": "month",
-    "dateStatus": "historical",
     "title": "イギリス、上海に租界を設ける",
     "region": "ヨーロッパ",
     "scope": "vienna-order",
     "theme": "社会・文化",
     "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
     "sourceLine": 3241,
-    "unit": "B"
+    "unit": "B",
+    "date": "1845-11",
+    "precision": "month",
+    "dateStatus": "historical"
   },
   {
     "id": "yh-d662518a87b43",
@@ -4924,30 +4866,17 @@
     "unit": "B"
   },
   {
-    "id": "yh-4586d36fed318",
-    "date": "1853-03-20",
-    "precision": "day",
-    "dateStatus": "historical",
-    "title": "1853 3/",
-    "region": "世界",
-    "scope": "imperialism",
-    "theme": "社会・文化",
-    "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 3311,
-    "unit": "B"
-  },
-  {
     "id": "yh-16613b6374916",
-    "date": "1853-03-20",
-    "precision": "day",
-    "dateStatus": "historical",
     "title": "曾国藩、湘軍（湘勇）を編制",
     "region": "世界",
     "scope": "imperialism",
     "theme": "社会・文化",
     "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
     "sourceLine": 3312,
-    "unit": "B"
+    "unit": "B",
+    "date": "1853-03",
+    "precision": "month",
+    "dateStatus": "historical"
   },
   {
     "id": "yh-9ad25d1ee8225",
@@ -5824,30 +5753,17 @@
     "unit": "B"
   },
   {
-    "id": "yh-2c1852c3353e2",
-    "date": "1866-09-02",
-    "precision": "day",
-    "dateStatus": "historical",
-    "title": "1866 10/",
-    "region": "世界",
-    "scope": "imperialism",
-    "theme": "社会・文化",
-    "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 3448,
-    "unit": "B"
-  },
-  {
     "id": "yh-74de166955323",
-    "date": "1866-09-02",
-    "precision": "day",
-    "dateStatus": "historical",
     "title": "イタリア、オーストリアよりヴェネツィアを併合",
     "region": "ヨーロッパ",
     "scope": "imperialism",
     "theme": "国家形成",
     "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
     "sourceLine": 3449,
-    "unit": "B"
+    "unit": "B",
+    "date": "1866-10",
+    "precision": "month",
+    "dateStatus": "historical"
   },
   {
     "id": "yh-85bdcc69a8ae3",
@@ -5889,30 +5805,17 @@
     "unit": "B"
   },
   {
-    "id": "yh-db7d3bdeee07c",
-    "date": "1867-03-30",
-    "precision": "day",
-    "dateStatus": "historical",
-    "title": "1867 5/",
-    "region": "世界",
-    "scope": "imperialism",
-    "theme": "社会・文化",
-    "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 3456,
-    "unit": "B"
-  },
-  {
     "id": "yh-709aeb0b75f4c",
-    "date": "1867-03-30",
-    "precision": "day",
-    "dateStatus": "historical",
     "title": "オレンジ自由国でダイヤモンド鉱発見",
     "region": "世界",
     "scope": "imperialism",
     "theme": "社会・文化",
     "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
     "sourceLine": 3457,
-    "unit": "B"
+    "unit": "B",
+    "date": "1867-05",
+    "precision": "month",
+    "dateStatus": "historical"
   },
   {
     "id": "yh-21fe45ba27494",
@@ -5954,30 +5857,17 @@
     "unit": "B"
   },
   {
-    "id": "yh-8b8aa3d819f74",
-    "date": "1867-07-01",
-    "precision": "day",
-    "dateStatus": "historical",
-    "title": "1867 */*",
-    "region": "世界",
-    "scope": "imperialism",
-    "theme": "社会・文化",
-    "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 3464,
-    "unit": "B"
-  },
-  {
     "id": "yh-73040a9687169",
-    "date": "1867-07-01",
-    "precision": "day",
-    "dateStatus": "historical",
     "title": "この年、ノーベルがダイナマイトの特許を取得",
     "region": "世界",
     "scope": "imperialism",
     "theme": "社会・文化",
     "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
     "sourceLine": 3465,
-    "unit": "B"
+    "unit": "B",
+    "date": "1867",
+    "precision": "year",
+    "dateStatus": "historical"
   },
   {
     "id": "yh-3060d55cd3732",
@@ -6685,30 +6575,17 @@
     "unit": "B"
   },
   {
-    "id": "yh-2edafa9bffb90",
-    "date": "1878-11-21",
-    "precision": "day",
-    "dateStatus": "historical",
-    "title": "1879 1/",
-    "region": "世界",
-    "scope": "imperialism",
-    "theme": "社会・文化",
-    "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 3575,
-    "unit": "B"
-  },
-  {
     "id": "yh-9bd67f98dd81c",
-    "date": "1878-11-21",
-    "precision": "day",
-    "dateStatus": "historical",
     "title": "南アフリカでズールー戦争",
     "region": "アフリカ",
     "scope": "imperialism",
     "theme": "戦争・紛争",
     "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
     "sourceLine": 3576,
-    "unit": "B"
+    "unit": "B",
+    "date": "1879-01",
+    "precision": "month",
+    "dateStatus": "historical"
   },
   {
     "id": "yh-d49857d7ac86e",
@@ -7393,30 +7270,20 @@
     "unit": "B"
   },
   {
-    "id": "yh-f320fd3a55658",
-    "date": "1892-07-02",
-    "precision": "day",
-    "dateStatus": "historical",
-    "title": "1892",
-    "region": "世界",
-    "scope": "imperialism",
-    "theme": "社会・文化",
-    "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 3682,
-    "unit": "B"
-  },
-  {
     "id": "yh-dbbca1beac828",
-    "date": "1892-07-02",
-    "precision": "day",
-    "dateStatus": "historical",
     "title": "フランスでパナマ事件ひろがる",
     "region": "ヨーロッパ",
     "scope": "imperialism",
     "theme": "社会・文化",
     "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
     "sourceLine": 3683,
-    "unit": "B"
+    "unit": "B",
+    "date": "1892",
+    "precision": "range",
+    "dateStatus": "range",
+    "dateLabel": "1892〜1893年",
+    "rangeStartYear": 1892,
+    "rangeEndYear": 1893
   },
   {
     "id": "yh-d5ae4d1294c7b",
@@ -8010,30 +7877,20 @@
     "unit": "B"
   },
   {
-    "id": "yh-b7fa0fd2b8b9d",
-    "date": "1898-12-10",
-    "precision": "day",
-    "dateStatus": "historical",
-    "title": "1898",
-    "region": "世界",
-    "scope": "imperialism",
-    "theme": "社会・文化",
-    "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 3774,
-    "unit": "B"
-  },
-  {
     "id": "yh-ebd7ce9dd9576",
-    "date": "1898-12-10",
-    "precision": "day",
-    "dateStatus": "historical",
     "title": "英・仏・独・露による中国分割が進む",
     "region": "東アジア",
     "scope": "imperialism",
     "theme": "社会・文化",
     "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
     "sourceLine": 3775,
-    "unit": "B"
+    "unit": "B",
+    "date": "1898",
+    "precision": "range",
+    "dateStatus": "range",
+    "dateLabel": "1898〜1899年",
+    "rangeStartYear": 1898,
+    "rangeEndYear": 1899
   },
   {
     "id": "yh-209f34e7097c6",
@@ -8452,30 +8309,18 @@
     "unit": "B"
   },
   {
-    "id": "yh-5dfa4b689e98e",
-    "date": "1904-04-08",
-    "precision": "day",
-    "dateStatus": "historical",
-    "title": "1904 5*",
-    "region": "世界",
-    "scope": "imperialism",
-    "theme": "社会・文化",
-    "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 3849,
-    "unit": "B"
-  },
-  {
     "id": "yh-c4b7d13515f83",
-    "date": "1904-04-08",
-    "precision": "day",
-    "dateStatus": "historical",
     "title": "ベトナムのファン＝ボイ＝チャウは維新会を組織",
     "region": "東南アジア",
     "scope": "imperialism",
     "theme": "社会・文化",
     "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
     "sourceLine": 3850,
-    "unit": "B"
+    "unit": "B",
+    "date": "1904-05",
+    "precision": "month",
+    "dateStatus": "approximate",
+    "dateQualifier": "頃"
   },
   {
     "id": "yh-1d8ff515e831f",
@@ -9641,30 +9486,17 @@
     "unit": "C"
   },
   {
-    "id": "yh-4ed918421ade6",
-    "date": "1915-04-25",
-    "precision": "day",
-    "dateStatus": "historical",
-    "title": "1915 4/",
-    "region": "世界",
-    "scope": "world-war-one",
-    "theme": "社会・文化",
-    "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 4052,
-    "unit": "C"
-  },
-  {
     "id": "yh-877d17a17932c",
-    "date": "1915-04-25",
-    "precision": "day",
-    "dateStatus": "historical",
     "title": "イタリア、イギリスなどとのロンドン秘密条約",
     "region": "ヨーロッパ",
     "scope": "world-war-one",
     "theme": "政治・制度",
     "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
     "sourceLine": 4053,
-    "unit": "C"
+    "unit": "C",
+    "date": "1915-04",
+    "precision": "month",
+    "dateStatus": "historical"
   },
   {
     "id": "yh-7797cfdbedfae",
@@ -10330,30 +10162,17 @@
     "unit": "C"
   },
   {
-    "id": "yh-15f791cc398f6",
-    "date": "1919-03-23",
-    "precision": "day",
-    "dateStatus": "historical",
-    "title": "1919 3/",
-    "region": "世界",
-    "scope": "world-war-one",
-    "theme": "社会・文化",
-    "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 4162,
-    "unit": "C"
-  },
-  {
     "id": "yh-e680b32bc4af2",
-    "date": "1919-03-23",
-    "precision": "day",
-    "dateStatus": "historical",
     "title": "エジプト、ワフド党による１９１９年革命起こる",
     "region": "西アジア",
     "scope": "world-war-one",
     "theme": "社会・文化",
     "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
     "sourceLine": 4163,
-    "unit": "C"
+    "unit": "C",
+    "date": "1919-03",
+    "precision": "month",
+    "dateStatus": "historical"
   },
   {
     "id": "yh-ff74f44ed26f5",
@@ -12592,30 +12411,17 @@
     "unit": "C"
   },
   {
-    "id": "yh-f6cf43544f6aa",
-    "date": "1935-03-16",
-    "precision": "day",
-    "dateStatus": "historical",
-    "title": "1935 3/",
-    "region": "世界",
-    "scope": "mass-society",
-    "theme": "社会・文化",
-    "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 4537,
-    "unit": "C"
-  },
-  {
     "id": "yh-5bdddae6d7e4b",
-    "date": "1935-03-16",
-    "precision": "day",
-    "dateStatus": "historical",
     "title": "パフレヴィー朝、国号をペルシャからイランに変更",
     "region": "西アジア",
     "scope": "mass-society",
     "theme": "社会・文化",
     "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
     "sourceLine": 4538,
-    "unit": "C"
+    "unit": "C",
+    "date": "1935-03",
+    "precision": "month",
+    "dateStatus": "historical"
   },
   {
     "id": "yh-5eac59eb0745c",
@@ -12774,30 +12580,18 @@
     "unit": "C"
   },
   {
-    "id": "yh-cc1a7543d6645",
-    "date": "1935-10-03",
-    "precision": "day",
-    "dateStatus": "historical",
-    "title": "1935 10*",
-    "region": "世界",
-    "scope": "mass-society",
-    "theme": "社会・文化",
-    "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 4563,
-    "unit": "C"
-  },
-  {
     "id": "yh-ea2bfd192d5f0",
-    "date": "1935-10-03",
-    "precision": "day",
-    "dateStatus": "historical",
     "title": "毛沢東の長征、陝西省呉起鎮に至る",
     "region": "世界",
     "scope": "mass-society",
     "theme": "社会・文化",
     "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
     "sourceLine": 4564,
-    "unit": "C"
+    "unit": "C",
+    "date": "1935-10",
+    "precision": "month",
+    "dateStatus": "approximate",
+    "dateQualifier": "頃"
   },
   {
     "id": "yh-92dcd562f244d",
@@ -13311,30 +13105,19 @@
     "unit": "C"
   },
   {
-    "id": "yh-c4ca4b411230f",
-    "date": "1938-11-03",
-    "precision": "day",
-    "dateStatus": "historical",
-    "title": "1938 11/9-11",
-    "region": "世界",
-    "scope": "mass-society",
-    "theme": "社会・文化",
-    "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 4647,
-    "unit": "C"
-  },
-  {
     "id": "yh-fb75fe7c09778",
-    "date": "1938-11-03",
-    "precision": "day",
-    "dateStatus": "historical",
     "title": "ナチス＝ドイツによるユダヤ人迫害「水晶の夜」",
     "region": "西アジア",
     "scope": "mass-society",
     "theme": "社会・文化",
     "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
     "sourceLine": 4648,
-    "unit": "C"
+    "unit": "C",
+    "date": "1938-11-09",
+    "precision": "day-range",
+    "dateStatus": "range",
+    "rangeStartDate": "1938-11-09",
+    "rangeEndDate": "1938-11-10"
   },
   {
     "id": "yh-8135150ba967c",
@@ -13493,30 +13276,19 @@
     "unit": "C"
   },
   {
-    "id": "yh-b6f6ff1715695",
-    "date": "1939-12-26",
-    "precision": "day",
-    "dateStatus": "historical",
-    "title": "1940 3",
-    "region": "世界",
-    "scope": "world-war-two",
-    "theme": "社会・文化",
-    "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 4676,
-    "unit": "C"
-  },
-  {
     "id": "yh-557ec57c818d4",
-    "date": "1939-12-26",
-    "precision": "day",
-    "dateStatus": "historical",
     "title": "カチンの森事件（ソ連軍によるポーランド将兵の虐殺）",
     "region": "ヨーロッパ",
     "scope": "world-war-two",
     "theme": "社会・文化",
     "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
     "sourceLine": 4677,
-    "unit": "C"
+    "unit": "C",
+    "date": "1940-03",
+    "precision": "month-range",
+    "dateStatus": "range",
+    "rangeStartDate": "1940-03",
+    "rangeEndDate": "1940-04"
   },
   {
     "id": "yh-0eb0a087925a4",
@@ -13701,30 +13473,19 @@
     "unit": "C"
   },
   {
-    "id": "yh-ae97c71a2ddf7",
-    "date": "1940-07-22",
-    "precision": "day",
-    "dateStatus": "historical",
-    "title": "1940 8/3",
-    "region": "世界",
-    "scope": "world-war-two",
-    "theme": "社会・文化",
-    "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 4706,
-    "unit": "C"
-  },
-  {
     "id": "yh-02874f84d8bfe",
-    "date": "1940-07-22",
-    "precision": "day",
-    "dateStatus": "historical",
     "title": "ソ連、バルト三国併合",
     "region": "世界",
     "scope": "world-war-two",
     "theme": "国家形成",
     "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
     "sourceLine": 4707,
-    "unit": "C"
+    "unit": "C",
+    "date": "1940-08-03",
+    "precision": "day-range",
+    "dateStatus": "range",
+    "rangeStartDate": "1940-08-03",
+    "rangeEndDate": "1940-08-06"
   },
   {
     "id": "yh-c8beb683664d7",
@@ -14104,30 +13865,17 @@
     "unit": "C"
   },
   {
-    "id": "yh-65a9a87bf1378",
-    "date": "1942-08-13",
-    "precision": "day",
-    "dateStatus": "historical",
-    "title": "1942 8/",
-    "region": "世界",
-    "scope": "world-war-two",
-    "theme": "社会・文化",
-    "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 4769,
-    "unit": "C"
-  },
-  {
     "id": "yh-6e730cc086cb3",
-    "date": "1942-08-13",
-    "precision": "day",
-    "dateStatus": "historical",
     "title": "ドイツ軍、スターリングラードを包囲。～1943/2/2",
     "region": "ヨーロッパ",
     "scope": "world-war-two",
     "theme": "社会・文化",
     "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
     "sourceLine": 4770,
-    "unit": "C"
+    "unit": "C",
+    "date": "1942-08",
+    "precision": "month",
+    "dateStatus": "historical"
   },
   {
     "id": "yh-44a3e87fcabd1",
@@ -17423,30 +17171,18 @@
     "unit": "D"
   },
   {
-    "id": "yh-68dda0804df23",
-    "date": "1965-10-03",
-    "precision": "day",
-    "dateStatus": "historical",
-    "title": "1965 10~",
-    "region": "世界",
-    "scope": "cold-war-growth",
-    "theme": "社会・文化",
-    "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 5321,
-    "unit": "D"
-  },
-  {
     "id": "yh-ad1bab851eb45",
-    "date": "1965-10-03",
-    "precision": "day",
-    "dateStatus": "historical",
     "title": "インドネシアでインドネシア共産党員に対する虐殺続く",
     "region": "南アジア",
     "scope": "cold-war-growth",
     "theme": "社会・文化",
     "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
     "sourceLine": 5322,
-    "unit": "D"
+    "unit": "D",
+    "date": "1965-10",
+    "precision": "month",
+    "dateStatus": "onset",
+    "dateQualifier": "以降"
   },
   {
     "id": "yh-ebd6198b15fae",
@@ -18736,30 +18472,17 @@
     "unit": "D"
   },
   {
-    "id": "yh-77210953407a3",
-    "date": "1977-01-20",
-    "precision": "day",
-    "dateStatus": "historical",
-    "title": "1977 5/",
-    "region": "世界",
-    "scope": "cold-war-growth",
-    "theme": "社会・文化",
-    "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 5543,
-    "unit": "D"
-  },
-  {
     "id": "yh-9c0693ae690bc",
-    "date": "1977-01-20",
-    "precision": "day",
-    "dateStatus": "historical",
     "title": "エチオピア＝ソマリア戦争勃発～88",
     "region": "アフリカ",
     "scope": "cold-war-growth",
     "theme": "戦争・紛争",
     "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
     "sourceLine": 5544,
-    "unit": "D"
+    "unit": "D",
+    "date": "1977-05",
+    "precision": "month",
+    "dateStatus": "historical"
   },
   {
     "id": "yh-42692f4bb14da",
@@ -19087,30 +18810,19 @@
     "unit": "D"
   },
   {
-    "id": "yh-0f3dbb5bd4d55",
-    "date": "1980-04-18",
-    "precision": "day",
-    "dateStatus": "historical",
-    "title": "1980 5/18-27",
-    "region": "世界",
-    "scope": "cold-war-end",
-    "theme": "社会・文化",
-    "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 5601,
-    "unit": "D"
-  },
-  {
     "id": "yh-347c7711884f7",
-    "date": "1980-04-18",
-    "precision": "day",
-    "dateStatus": "historical",
     "title": "韓国で光州事件おきる",
     "region": "世界",
     "scope": "cold-war-end",
     "theme": "社会・文化",
     "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
     "sourceLine": 5602,
-    "unit": "D"
+    "unit": "D",
+    "date": "1980-05-18",
+    "precision": "day-range",
+    "dateStatus": "range",
+    "rangeStartDate": "1980-05-18",
+    "rangeEndDate": "1980-05-27"
   },
   {
     "id": "yh-4bfb37cea6535",
@@ -19503,30 +19215,20 @@
     "unit": "D"
   },
   {
-    "id": "yh-a4a9ce1e78c49",
-    "date": "1986-12-15",
-    "precision": "day",
-    "dateStatus": "historical",
-    "title": "1986",
-    "region": "世界",
-    "scope": "cold-war-end",
-    "theme": "社会・文化",
-    "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 5678,
-    "unit": "D"
-  },
-  {
     "id": "yh-21f55edeb810c",
-    "date": "1986-12-15",
-    "precision": "day",
-    "dateStatus": "historical",
     "title": "日本、バブル経済に突入。~９１年",
     "region": "東アジア",
     "scope": "cold-war-end",
     "theme": "経済・交流",
     "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
     "sourceLine": 5679,
-    "unit": "D"
+    "unit": "D",
+    "date": "1988",
+    "precision": "range",
+    "dateStatus": "range",
+    "dateLabel": "1986〜1991年",
+    "rangeStartYear": 1986,
+    "rangeEndYear": 1991
   },
   {
     "id": "yh-7f1ff4241c752",
@@ -20179,30 +19881,19 @@
     "unit": "D"
   },
   {
-    "id": "yh-5becb2cf966de",
-    "date": "1991-12-08",
-    "precision": "day",
-    "dateStatus": "historical",
-    "title": "1992 1",
-    "region": "世界",
-    "scope": "cold-war-end",
-    "theme": "社会・文化",
-    "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 5792,
-    "unit": "D"
-  },
-  {
     "id": "yh-12610c74ca0cd",
-    "date": "1991-12-08",
-    "precision": "day",
-    "dateStatus": "historical",
     "title": "中国、鄧小平の南巡講話",
     "region": "東アジア",
-    "scope": "cold-war-end",
+    "scope": "globalization-era",
     "theme": "社会・文化",
     "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
     "sourceLine": 5793,
-    "unit": "D"
+    "unit": "D",
+    "date": "1992-01",
+    "precision": "month-range",
+    "dateStatus": "range",
+    "rangeStartDate": "1992-01",
+    "rangeEndDate": "1992-02"
   },
   {
     "id": "yh-c7040a1424f30",
@@ -20959,30 +20650,19 @@
     "unit": "D"
   },
   {
-    "id": "yh-6ce7e27949d70",
-    "date": "2001-01-20",
-    "precision": "day",
-    "dateStatus": "historical",
-    "title": "2001 3/2",
-    "region": "世界",
-    "scope": "globalization-era",
-    "theme": "社会・文化",
-    "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 5929,
-    "unit": "D"
-  },
-  {
     "id": "yh-a0c264da3e57e",
-    "date": "2001-01-20",
-    "precision": "day",
-    "dateStatus": "historical",
     "title": "アフガニスタンのターリバーン、バーミヤン石仏を破壊",
     "region": "世界",
     "scope": "globalization-era",
     "theme": "社会・文化",
     "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
     "sourceLine": 5930,
-    "unit": "D"
+    "unit": "D",
+    "date": "2001-03-02",
+    "precision": "day-range",
+    "dateStatus": "range",
+    "rangeStartDate": "2001-03-02",
+    "rangeEndDate": "2001-03-14"
   },
   {
     "id": "yh-9800a919b3b58",
@@ -21193,30 +20873,19 @@
     "unit": "D"
   },
   {
-    "id": "yh-d87703da7b5e2",
-    "date": "2004-12-26",
-    "precision": "day",
-    "dateStatus": "historical",
-    "title": "2005 5",
-    "region": "世界",
-    "scope": "globalization-era",
-    "theme": "社会・文化",
-    "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 5963,
-    "unit": "D"
-  },
-  {
     "id": "yh-ad16107039b78",
-    "date": "2004-12-26",
-    "precision": "day",
-    "dateStatus": "historical",
     "title": "フランス(5/29)、オランダ(6/1)が国民投票でＥＵ憲法批准を否決",
     "region": "ヨーロッパ",
     "scope": "globalization-era",
     "theme": "政治・制度",
     "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
     "sourceLine": 5964,
-    "unit": "D"
+    "unit": "D",
+    "date": "2005-05",
+    "precision": "month-range",
+    "dateStatus": "range",
+    "rangeStartDate": "2005-05",
+    "rangeEndDate": "2005-06"
   },
   {
     "id": "yh-f0fe8d1d4fd52",
@@ -21934,30 +21603,18 @@
     "unit": "D"
   },
   {
-    "id": "yh-ff1d0bef655e0",
-    "date": "2020-02-01",
-    "precision": "day",
-    "dateStatus": "historical",
-    "title": "2020 2~",
-    "region": "世界",
-    "scope": "globalization-era",
-    "theme": "社会・文化",
-    "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 6075,
-    "unit": "D"
-  },
-  {
     "id": "yh-7c2b50c54f84f",
-    "date": "2020-02-01",
-    "precision": "day",
-    "dateStatus": "historical",
     "title": "新型コロナウィルスによるパンデミック",
     "region": "世界",
     "scope": "globalization-era",
     "theme": "社会・文化",
     "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
     "sourceLine": 6076,
-    "unit": "D"
+    "unit": "D",
+    "date": "2020-02",
+    "precision": "month",
+    "dateStatus": "onset",
+    "dateQualifier": "以降"
   },
   {
     "id": "yh-5a148fb11b0d8",
