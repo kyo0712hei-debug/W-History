@@ -4527,18 +4527,6 @@
     "sourceLine": 714
   },
   {
-    "id": "yh-c9de44c949fc5",
-    "date": "-27",
-    "precision": "year",
-    "dateStatus": "historical",
-    "title": "〃",
-    "region": "世界",
-    "scope": "cross-regional",
-    "theme": "社会・文化",
-    "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 715
-  },
-  {
     "id": "yh-6c14726dd2e13",
     "date": "-27",
     "precision": "year",
@@ -4793,28 +4781,19 @@
     "sourceLine": 755
   },
   {
-    "id": "yh-584828786ec07",
-    "date": "57",
-    "precision": "year",
-    "dateStatus": "historical",
-    "title": "1世紀中頃",
-    "region": "世界",
-    "scope": "cross-regional",
-    "theme": "社会・文化",
-    "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 756
-  },
-  {
     "id": "yh-7181821b76f46",
-    "date": "57",
-    "precision": "year",
-    "dateStatus": "historical",
     "title": "北インドにクシャーナ朝が成立。都プルシャプラ",
     "region": "南アジア",
     "scope": "south-asia",
     "theme": "国家形成",
     "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 757
+    "sourceLine": 757,
+    "date": "50",
+    "precision": "range",
+    "dateStatus": "approximate",
+    "dateLabel": "1世紀中頃",
+    "rangeStartYear": 35,
+    "rangeEndYear": 65
   },
   {
     "id": "yh-224dc6ed16db7",
@@ -5053,34 +5032,19 @@
     "sourceLine": 793
   },
   {
-    "id": "yh-71cbfcc07dc66",
-    "date": "98",
-    "precision": "year",
-    "dateStatus": "approximate",
-    "dateQualifier": "頃",
-    "rangeStartYear": 97,
-    "rangeEndYear": 99,
-    "title": "1世紀末頃",
-    "region": "世界",
-    "scope": "cross-regional",
-    "theme": "社会・文化",
-    "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 794
-  },
-  {
     "id": "yh-ddef3c0764153",
-    "date": "98",
-    "precision": "year",
-    "dateStatus": "approximate",
-    "dateQualifier": "頃",
-    "rangeStartYear": 97,
-    "rangeEndYear": 99,
     "title": "インドシナ半島南部に扶南成立。東南アジアのインド化始まる",
     "region": "南アジア",
     "scope": "south-asia",
     "theme": "国家形成",
     "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 795
+    "sourceLine": 795,
+    "date": "90",
+    "precision": "range",
+    "dateStatus": "approximate",
+    "dateLabel": "1世紀末頃",
+    "rangeStartYear": 80,
+    "rangeEndYear": 100
   },
   {
     "id": "yh-c45df438e085c",
@@ -5113,34 +5077,19 @@
     "sourceLine": 799
   },
   {
-    "id": "yh-481925367b657",
-    "date": "50",
-    "precision": "range",
-    "dateLabel": "1世紀",
-    "rangeStartYear": 1,
-    "rangeEndYear": 100,
-    "dateStatus": "century",
-    "title": "1-3世紀",
-    "region": "世界",
-    "scope": "cross-regional",
-    "theme": "社会・文化",
-    "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 800
-  },
-  {
     "id": "yh-bfb4c437d8b0e",
-    "date": "50",
-    "precision": "range",
-    "dateLabel": "1世紀",
-    "rangeStartYear": 1,
-    "rangeEndYear": 100,
-    "dateStatus": "century",
     "title": "北インドのガンダーラで仏教美術栄える",
     "region": "南アジア",
     "scope": "south-asia",
     "theme": "宗教・思想",
     "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 801
+    "sourceLine": 801,
+    "date": "150",
+    "precision": "range",
+    "dateStatus": "century",
+    "dateLabel": "1-3世紀",
+    "rangeStartYear": 1,
+    "rangeEndYear": 300
   },
   {
     "id": "yh-3904058960f6c",
@@ -5261,28 +5210,19 @@
     "sourceLine": 820
   },
   {
-    "id": "yh-6eedbe17dcb2a",
-    "date": "122",
-    "precision": "year",
-    "dateStatus": "historical",
-    "title": "130*-170*",
-    "region": "世界",
-    "scope": "cross-regional",
-    "theme": "社会・文化",
-    "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 821
-  },
-  {
     "id": "yh-4117bf8964580",
-    "date": "122",
-    "precision": "year",
-    "dateStatus": "historical",
     "title": "北西インドのクシャーナ朝、カニシカ王の許で全盛期に",
     "region": "南アジア",
     "scope": "south-asia",
     "theme": "社会・文化",
     "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 822
+    "sourceLine": 822,
+    "date": "150",
+    "precision": "range",
+    "dateStatus": "approximate",
+    "dateLabel": "130〜170年頃",
+    "rangeStartYear": 130,
+    "rangeEndYear": 170
   },
   {
     "id": "yh-647e6c1ddee2a",
@@ -6088,40 +6028,34 @@
     "sourceLine": 953
   },
   {
-    "id": "yh-7502323601d3c",
-    "date": "372",
-    "precision": "year",
-    "dateStatus": "historical",
-    "title": "376*-414*",
-    "region": "世界",
-    "scope": "cross-regional",
-    "theme": "社会・文化",
-    "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 954
-  },
-  {
     "id": "yh-3f61589c57f83",
-    "date": "372",
-    "precision": "year",
-    "dateStatus": "historical",
     "title": "インドのグプタ朝、チャンドラグプタ２世時代",
     "region": "南アジア",
     "scope": "south-asia",
     "theme": "社会・文化",
     "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 955
+    "sourceLine": 955,
+    "date": "395",
+    "precision": "range",
+    "dateStatus": "approximate",
+    "dateLabel": "376〜414年頃",
+    "rangeStartYear": 376,
+    "rangeEndYear": 414
   },
   {
     "id": "yh-33bc62feb6129",
-    "date": "372",
-    "precision": "year",
-    "dateStatus": "historical",
     "title": "グプタ朝宮廷で詩人カーリダーサが活躍。『シャクンタラー』",
     "region": "南アジア",
     "scope": "south-asia",
     "theme": "社会・文化",
     "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 956
+    "sourceLine": 956,
+    "date": "395",
+    "precision": "range",
+    "dateStatus": "approximate",
+    "dateLabel": "376〜414年頃",
+    "rangeStartYear": 376,
+    "rangeEndYear": 414
   },
   {
     "id": "yh-4b3e89628a2f6",
@@ -13606,28 +13540,16 @@
     "sourceLine": 2180
   },
   {
-    "id": "yh-5c2a821f6a256",
-    "date": "1542",
-    "precision": "year",
-    "dateStatus": "historical",
-    "title": "1543/5/24",
-    "region": "世界",
-    "scope": "cross-regional",
-    "theme": "社会・文化",
-    "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 2181
-  },
-  {
     "id": "yh-bf30b613c60aa",
-    "date": "1542",
-    "precision": "year",
-    "dateStatus": "historical",
     "title": "コペルニクス死去。死後、地動説公表される",
     "region": "世界",
     "scope": "cross-regional",
     "theme": "社会・文化",
     "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 2182
+    "sourceLine": 2182,
+    "date": "1543-05-24",
+    "precision": "day",
+    "dateStatus": "historical"
   },
   {
     "id": "yh-df45fda5685b4",
@@ -15580,28 +15502,18 @@
     "sourceLine": 2502
   },
   {
-    "id": "yh-805fe81d99b01",
-    "date": "1670",
-    "precision": "year",
-    "dateStatus": "historical",
-    "title": "1672 3",
-    "region": "世界",
-    "scope": "cross-regional",
-    "theme": "社会・文化",
-    "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 2503
-  },
-  {
     "id": "yh-7305d9ac8d595",
-    "date": "1670",
-    "precision": "year",
-    "dateStatus": "historical",
     "title": "第３次英蘭戦争とオランダ侵略戦争が始まる",
     "region": "ヨーロッパ",
     "scope": "europe",
     "theme": "戦争・紛争",
     "source": "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad",
-    "sourceLine": 2504
+    "sourceLine": 2504,
+    "date": "1672-03",
+    "precision": "month-range",
+    "dateStatus": "range",
+    "rangeStartDate": "1672-03",
+    "rangeEndDate": "1672-04"
   },
   {
     "id": "yh-61100bbdea995",

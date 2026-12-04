@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+from datetime import date
 import hashlib
 import json
 import re
@@ -20,6 +21,30 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE_URL = "https://www.y-history.net/appendix/appendix-yogo-nenpyo.html#18c-ad"
 TIMELINE_END_LINE = 6128
+# Some numbered text exports truncate the end of the date element. Correct
+# only the exact lines from that snapshot; complete source headings need no fix.
+HEADING_EXPORT_FIXES = {
+    2503: ("1672 3", "1672 3~4"),
+    3682: ("1892", "1892~93"),
+    3774: ("1898", "1898~99"),
+    4676: ("1940 3", "1940 3~4"),
+    4706: ("1940 8/3", "1940 8/3~6"),
+    5678: ("1986", "1986~91"),
+    5792: ("1992 1", "1992 1~2"),
+    5929: ("2001 3/2", "2001 3/2~14"),
+    5963: ("2005 5", "2005 5~6"),
+}
+
+
+def audited_event_date(raw_date: str, title: str) -> tuple[str, str, str]:
+    key = header_key(raw_date)
+    if key == "1938 11/9-11" and "水晶の夜" in title:
+        return ("1938 11/9-10", "https://encyclopedia.ushmm.org/content/en/article/kristallnacht",
+                "主な事件の期間は米国ホロコースト記念博物館の記述を採用")
+    if key in {"2001 3/2～14", "2001 3/2~14"} and "バーミヤン" in title:
+        return (raw_date, "https://whc.unesco.org/en/list/208/",
+                "3月をUNESCOで確認。細かい期間は年表の記載を使用")
+    return raw_date, "", ""
 
 DATE_HEADER = re.compile(
     r"^(?:"
@@ -50,7 +75,8 @@ def header_key(value: str) -> str:
 
 def is_date_header(value: str) -> bool:
     key = header_key(value)
-    return bool(DATE_HEADER.fullmatch(key) or DATE_HEADER.fullmatch(key.replace(" ", "")))
+    return bool(key == "〃" or special_date(key) or
+                DATE_HEADER.fullmatch(key) or DATE_HEADER.fullmatch(key.replace(" ", "")))
 
 
 def year_date(year: int, month: int | None = None, day: int | None = None) -> str:
@@ -60,6 +86,78 @@ def year_date(year: int, month: int | None = None, day: int | None = None) -> st
     if day is not None:
         value += f"-{day:02d}"
     return value
+
+
+def special_date(key: str) -> dict | None:
+    """Recognize timeline headings whose punctuation is significant."""
+    key = key.replace("～", "~")
+    m = re.fullmatch(r"(\d{1,4})[/-](\d{1,2})[/-](\d{1,2})|"
+                     r"(\d{1,4}) (\d{1,2})/(\d{1,2})", key)
+    if m:
+        y, mo, d = map(int, m.groups()[:3] if m[1] else m.groups()[3:])
+        try:
+            date(y, mo, d)
+        except ValueError:
+            return None
+        return {"date": year_date(y, mo, d), "precision": "day", "dateStatus": "historical"}
+    m = re.fullmatch(r"(\d{1,4}) (\d{1,2})/(\d{1,2})[-~](\d{1,2})", key)
+    if m:
+        y, mo, first, last = map(int, m.groups())
+        try:
+            if date(y, mo, last) < date(y, mo, first):
+                return None
+        except ValueError:
+            return None
+        return {"date": year_date(y, mo, first), "precision": "day-range", "dateStatus": "range",
+                "rangeStartDate": year_date(y, mo, first), "rangeEndDate": year_date(y, mo, last)}
+    m = re.fullmatch(r"(\d{1,4}) (\d{1,2})~(\d{1,2})", key)
+    if m:
+        y, first, last = map(int, m.groups())
+        if not 1 <= first <= last <= 12:
+            return None
+        return {"date": year_date(y, first), "precision": "month-range", "dateStatus": "range",
+                "rangeStartDate": year_date(y, first), "rangeEndDate": year_date(y, last)}
+    m = re.fullmatch(r"(\d{1,4}) (\d{1,2})([/~*?])", key)
+    if m:
+        y, mo, mark = int(m[1]), int(m[2]), m[3]
+        if not 1 <= mo <= 12:
+            return None
+        qualifier = "頃" if mark in "*?" else "以降" if mark == "~" else ""
+        return {"date": year_date(y, mo), "precision": "month",
+                "dateStatus": "approximate" if mark in "*?" else "onset" if mark == "~" else "historical",
+                **({"dateQualifier": qualifier} if qualifier else {})}
+    m = re.fullmatch(r"(\d{1,4}) \*/\*", key)
+    if m:
+        return {"date": m[1], "precision": "year", "dateStatus": "historical"}
+    m = re.fullmatch(r"(\d+)世紀(中|末)頃|(\d+)[-~](\d+)世紀", key)
+    if m:
+        if m[1]:
+            first = int(m[1])
+            start = (first - 1) * 100 + (35 if m[2] == "中" else 80)
+            end = (first - 1) * 100 + (65 if m[2] == "中" else 100)
+        else:
+            first, last = int(m[3]), int(m[4])
+            start, end = (first - 1) * 100 + 1, last * 100
+        if start < 1 or end < start:
+            return None
+        return {"date": str(round((start + end) / 2)), "precision": "range",
+                "dateStatus": "approximate" if m[1] else "century", "dateLabel": key,
+                "rangeStartYear": start, "rangeEndYear": end}
+    m = re.fullmatch(r"(\d{1,4})([*?]?)([-~])(\d{1,4})([*?]?)", key)
+    if m and (m[2] or m[3] == "~"):
+        first, last = int(m[1]), int(m[4])
+        if len(m[1]) >= 3 and len(m[4]) <= 2:
+            last += first // 100 * 100
+            if last < first:
+                last += 100
+        if last < first:
+            return None
+        approximate = bool(m[2] or m[5])
+        return {"date": str(round((first + last) / 2)), "precision": "range",
+                "dateStatus": "approximate" if approximate else "range",
+                "dateLabel": f"{first}〜{last}年" + ("頃" if approximate else ""),
+                "rangeStartYear": first, "rangeEndYear": last}
+    return None
 
 
 def make_date_info(source_date: str, item_text: str = "") -> dict:
@@ -86,6 +184,11 @@ def make_date_info(source_date: str, item_text: str = "") -> dict:
                 "rangeStartYear": range_start, "rangeEndYear": range_end,
                 "dateQualifier": "頃", "dateStatus": "approximate",
             }
+
+    # Irregular headings must not fall through to the previous date.
+    irregular = special_date(key)
+    if irregular:
+        return irregular
 
     # Exact month/day in the common AD notation: 2014 10/11 or 2014 7.
     match = re.fullmatch(r"(\d{1,4})bc\s+(\d{1,2})(?:[/\-](\d{1,2}))?([*?]?)", key, re.IGNORECASE)
@@ -386,14 +489,23 @@ def main() -> None:
     for line in args.input.read_text(encoding="utf-8").splitlines():
         match = re.match(r"(\d+):\s?(.*)$", line)
         if match:
-            numbered.append((int(match.group(1)), match.group(2)))
+            number, value = int(match.group(1)), match.group(2)
+            old, corrected = HEADING_EXPORT_FIXES.get(number, (None, None))
+            numbered.append((number, corrected if old == header_key(value) else value))
     headers = [i for i, (number, text) in enumerate(numbered)
                if 50 <= number <= TIMELINE_END_LINE and is_date_header(text)]
 
     modern, premodern, coverage = [], [], []
     seen_ids = set()
+    effective_date = None
     for header_pos, index in enumerate(headers):
         source_line, raw_date = numbered[index]
+        if header_key(raw_date) == "〃":
+            if effective_date is None:
+                raise ValueError("Repeated date without an earlier date")
+            raw_date = effective_date
+        else:
+            effective_date = raw_date
         next_line = numbered[headers[header_pos + 1]][0] if header_pos + 1 < len(headers) else TIMELINE_END_LINE + 1
         for item_line, raw_item in numbered:
             if item_line <= source_line or item_line >= next_line:
@@ -412,7 +524,8 @@ def main() -> None:
             if not title:
                 continue
 
-            info = make_date_info(raw_date.strip(), raw_item.strip())
+            date_input, secondary_source, note = audited_event_date(raw_date.strip(), title)
+            info = make_date_info(date_input, raw_item.strip())
             # Remove an inline end-of-period cue already captured in the date.
             title = re.sub(r"^[～~-]\d+bc[*?]?\s*", "", title, flags=re.IGNORECASE).strip()
             if not title:
@@ -453,7 +566,8 @@ def main() -> None:
                 "source_item": title, "decision": "registered",
                 "event_id": event["id"], "scope": scope,
                 "date_precision": info["precision"],
-                "notes_or_exclusion_reason": "",
+                "secondary_source": secondary_source,
+                "notes_or_exclusion_reason": note,
             })
 
     args.output.mkdir(parents=True, exist_ok=True)
@@ -468,7 +582,7 @@ def main() -> None:
         writer.writeheader()
         for row in coverage:
             writer.writerow({
-                **row, "secondary_source": "", "reviewed_by": "", "reviewed_at": "",
+                "secondary_source": "", "reviewed_by": "", "reviewed_at": "", **row,
             })
     print(f"modern={len(modern)} premodern={len(premodern)} total={len(modern)+len(premodern)} coverage={len(coverage)}")
 

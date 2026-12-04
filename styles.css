@@ -205,6 +205,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .option-card.is-selected { padding: 6px 8px; background: #3a2c5e; border: 2px solid var(--gold); box-shadow: 0 0 0 2px rgb(241 200 78 / 12%); }
 .option-card:disabled { cursor: default; }
 .option-title { font-size: 11px; font-weight: 680; line-height: 1.38; }
+.option-hint { display: block; color: #d6cce9; font-size: 10px; line-height: 1.45; overflow-wrap: anywhere; }
+.hint-playtest[hidden] { display: none; }
+.hint-playtest { display: flex; align-items: center; gap: 6px; margin-top: 8px; color: #d6cce9; font-size: 11px; }
+.hint-playtest input { accent-color: var(--gold); }
 .option-meta { color: #aaa4c0; font-size: 9px; }
 .option-date { margin-left: auto; color: var(--gold); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; font-weight: 800; }
 .option-main { width: 100%; min-width: 0; display: flex; align-items: center; gap: 6px; }

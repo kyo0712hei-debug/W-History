@@ -39,6 +39,7 @@ const CURRICULUM_SCOPE_UNITS = {
 };
 
 let events = [];
+let eventHints = {};
 let game = null;
 let supabaseClient = null;
 let currentUser = null;
@@ -56,7 +57,7 @@ document.addEventListener("DOMContentLoaded", initialize);
 async function initialize() {
   [
     "homeScreen", "homeLanding", "gameScreen", "summaryScreen", "onlinePanel", "onlineModeSelect", "casualSetup", "roomLobby",
-    "rankedQueue", "startSolo", "multiplayer", "navSolo", "navMultiplayer", "eventCount", "roundProgress", "roundSummary", "brandHome", "scopeSelect", "onlineBack",
+    "rankedQueue", "startSolo", "multiplayer", "navSolo", "navMultiplayer", "eventCount", "roundProgress", "roundSummary", "brandHome", "scopeSelect", "hintPlaytest", "hintPlaytestLabel", "onlineBack",
     "playerName", "chooseCasual", "chooseRanked", "casualBack", "createRoom", "roomCodeInput", "joinRoom",
     "roomCodeDisplay", "copyRoomCode", "roomStatus", "roomPlayerCount", "roomPlayerList", "toggleReady",
     "startRoom", "leaveRoom", "rankedBack", "rankedStatus", "findRanked", "cancelRanked", "rankedRating",
@@ -74,6 +75,13 @@ async function initialize() {
     if (savedName) el.playerName.value = savedName;
   } catch {}
 
+  eventHints = window.HASAME_INLINE_HINTS ?? {};
+  if (!window.HASAME_PREVIEW) {
+    try {
+      const response = await fetch("data/event-hints.json");
+      if (response.ok) eventHints = await response.json();
+    } catch { /* Optional data: absence does not prevent a game. */ }
+  }
   if (Array.isArray(window.HASAME_INLINE_EVENTS)) {
     events = window.HASAME_INLINE_EVENTS.map(normalizeEvent).filter((event) => event.displayTitle);
   } else {
@@ -107,6 +115,7 @@ async function initialize() {
     });
   }
   el.eventCount.textContent = events.length.toLocaleString("ja-JP");
+  updateHintPlaytestControl();
 }
 
 function normalizeEvent(event) {
@@ -145,6 +154,10 @@ function cleanEventTitle(value) {
       if (unit === "年" && /^(?:間|任期|ぶり)/u.test(following)) return match;
       return "";
     });
+
+  // Keep dated proper names, but drop optional answer-date annotations.
+  title = title.replace(/([（(])\s*[0-9０-９]{1,2}月[0-9０-９]{1,2}日(?:[、，,]\s*|(?=[）)]))/gu, "$1");
+  title = title.replace(/[～〜~]\s*まで(?=\s*[）)]|$)/gu, "");
 
   // Month/day dates may appear without a range marker, usually in parentheses.
   title = title.replace(/(^|[^0-9０-９])([0-9０-９]{1,4}[\/／][0-9０-９]{1,2}(?:[\/／][0-9０-９]{1,2})?)(?![0-9０-９])/gu, "$1");
@@ -196,9 +209,49 @@ function scopeForYear(year, field) {
   return "globalization-era";
 }
 
+function candidateHint(event) {
+  if (!["B", "C", "D"].includes(event.unit)) return "";
+  return eventHints[event.id] ?? "";
+}
+
+function eventsInScope(scope) {
+  const parentUnit = CURRICULUM_SCOPE_UNITS[scope];
+  return scope === "all" ? events : events.filter((event) => parentUnit ? event.unit === parentUnit : event.scope === scope);
+}
+
+function eligibleTargets(pool) {
+  return pool.filter((target) => {
+    const targetTime = eventTime(target);
+    let before = 0, after = 0;
+    for (const event of pool) {
+      if (event.id === target.id || !canCompare(event, target)) continue;
+      const time = eventTime(event);
+      if (time < targetTime) before++;
+      if (time > targetTime) after++;
+      if (before >= CARDS_PER_SIDE && after >= CARDS_PER_SIDE) return true;
+    }
+    return false;
+  });
+}
+
+function updateHintPlaytestControl() {
+  const scope = el.scopeSelect.value;
+  const pool = scope === "all" ? [] : eventsInScope(scope).filter(candidateHint);
+  const available = window.HASAME_PREVIEW && eligibleTargets(pool).length >= ROUNDS_PER_GAME;
+  el.hintPlaytestLabel.hidden = !available;
+  el.hintPlaytest.disabled = !available;
+  if (!available) el.hintPlaytest.checked = false;
+}
+
+function startSelectedSolo() {
+  startGame({ mode: "solo", scope: el.scopeSelect.value,
+    hintPlaytest: !el.hintPlaytest.disabled && el.hintPlaytest.checked });
+}
+
 function bindEvents() {
-  el.startSolo.addEventListener("click", () => startGame({ mode: "solo", scope: el.scopeSelect.value }));
-  el.navSolo.addEventListener("click", () => startGame({ mode: "solo", scope: el.scopeSelect.value }));
+  el.scopeSelect.addEventListener("change", updateHintPlaytestControl);
+  el.startSolo.addEventListener("click", startSelectedSolo);
+  el.navSolo.addEventListener("click", startSelectedSolo);
   el.multiplayer.addEventListener("click", () => {
     if (window.HASAME_PREVIEW) showToast("通信対戦はオンライン版で利用できます。");
     else showOnlinePanel();
@@ -229,7 +282,7 @@ function bindEvents() {
   el.backHome.addEventListener("click", showHome);
   el.brandHome.addEventListener("click", (event) => { event.preventDefault(); showHome(); });
   el.summaryHome.addEventListener("click", showHome);
-  el.playAgain.addEventListener("click", () => startGame({ mode: "solo", scope: el.scopeSelect.value }));
+  el.playAgain.addEventListener("click", startSelectedSolo);
   el.putLeft.addEventListener("click", () => placeSelected("left"));
   el.putRight.addEventListener("click", () => placeSelected("right"));
   el.leftSlot.addEventListener("click", () => selectPlacedCard("left"));
@@ -646,18 +699,14 @@ function cleanupChannels() {
   rankedProgressTimer = null;
 }
 
-function startGame({ mode = "solo", seed = null, scope = "all" } = {}) {
+function startGame({ mode = "solo", seed = null, scope = "all", hintPlaytest = false } = {}) {
   if (!events.length) {
     showToast("イベントデータを読み込めません。ローカルサーバーから開いてください。");
     return;
   }
-  const parentUnit = CURRICULUM_SCOPE_UNITS[scope];
-  const pool = scope === "all" ? events : events.filter((event) => parentUnit ? event.unit === parentUnit : event.scope === scope);
-  const possible = pool.filter((target) => {
-    const beforeCount = pool.filter((event) => event.id !== target.id && canCompare(event, target) && eventTime(event) < eventTime(target)).length;
-    const afterCount = pool.filter((event) => event.id !== target.id && canCompare(event, target) && eventTime(event) > eventTime(target)).length;
-    return beforeCount >= CARDS_PER_SIDE && afterCount >= CARDS_PER_SIDE;
-  });
+  let pool = eventsInScope(scope);
+  if (hintPlaytest && mode === "solo") pool = pool.filter(candidateHint);
+  const possible = eligibleTargets(pool);
   if (possible.length < ROUNDS_PER_GAME) {
     showToast("この範囲の札がまだ足りません。別の範囲を選んでください。");
     return;
@@ -789,7 +838,15 @@ function renderOptions() {
     const meta = document.createElement("span");
     meta.className = "option-meta";
     meta.textContent = `${event.region} ・ ${event.theme}`;
-    card.append(main, meta);
+    card.append(main);
+    const note = candidateHint(event);
+    if (note) {
+      const hint = document.createElement("span");
+      hint.className = "option-hint";
+      hint.textContent = note;
+      card.append(hint);
+    }
+    card.append(meta);
     card.addEventListener("click", () => {
       if (game.answered) return;
       game.selectedId = event.id;
@@ -1037,7 +1094,7 @@ async function finishRankedGame() {
 function canCompare(a, b) {
   const [aStart, aEnd] = eventBounds(a);
   const [bStart, bEnd] = eventBounds(b);
-  return aEnd <= bStart || bEnd <= aStart;
+  return aEnd - bStart <= 1e-10 || bEnd - aStart <= 1e-10;
 }
 
 function eventTime(event) {
@@ -1051,20 +1108,28 @@ function astronomicalYear(year) {
 }
 
 function eventBounds(event) {
+  if (event.rangeStartDate && event.rangeEndDate) {
+    const parse = (value) => value.split("-").map(Number);
+    return [dateBounds(...parse(event.rangeStartDate))[0], dateBounds(...parse(event.rangeEndDate))[1]];
+  }
   if (event.rangeStartYear != null && event.rangeEndYear != null) {
     const start = astronomicalYear(Number(event.rangeStartYear));
     const end = astronomicalYear(Number(event.rangeEndYear)) + 1;
     return [start, end];
   }
 
-  const year = astronomicalYear(Number(event.year));
-  if (event.month == null) return [year, year + 1];
-  const month = Number(event.month);
+  return dateBounds(event.year, event.month, event.day);
+}
+
+function dateBounds(rawYear, month, day) {
+  const year = astronomicalYear(Number(rawYear));
+  if (month == null) return [year, year + 1];
   const start = year + (month - 1) / 12;
-  if (event.day == null) return [start, year + month / 12];
-  const daysInMonth = new Date(Date.UTC(Math.abs(year), month, 0)).getUTCDate();
-  const dayStart = start + (Number(event.day) - 1) / (12 * daysInMonth);
-  return [dayStart, dayStart + 1 / (12 * daysInMonth)];
+  if (day == null) return [start, year + month / 12];
+  const date = new Date(0);
+  date.setUTCFullYear(year, month, 0);
+  const daysInMonth = date.getUTCDate();
+  return [start + (day - 1) / (12 * daysInMonth), start + day / (12 * daysInMonth)];
 }
 
 function formatYear(event) {
@@ -1076,10 +1141,20 @@ function formatYear(event) {
 function formatRevealDate(event, context) {
   if (event.dateLabel) return formatYear(event);
   const sameYear = context.filter((other) => other.id !== event.id && other.year === event.year);
-  if (!sameYear.length || event.month == null) return formatYear(event);
-  const sameMonth = sameYear.some((other) => other.month === event.month);
-  if (sameMonth && event.day != null) return `${formatYear(event)}${event.month}月${event.day}日`;
-  return `${formatYear(event)}${event.month}月`;
+  const year = event.year < 0 ? `紀元前${Math.abs(event.year)}年` : `${event.year}年`;
+  const qualifier = event.dateQualifier || "";
+  if (!sameYear.length || event.month == null) return year + qualifier;
+  if (event.rangeEndDate) {
+    const [, endMonth, endDay] = event.rangeEndDate.split("-").map(Number);
+    if (endMonth !== event.month) return `${year}${event.month}〜${endMonth}月`;
+    if (endDay != null && sameYear.some((other) => other.month === event.month)) {
+      return `${year}${event.month}月${event.day}〜${endDay}日`;
+    }
+  }
+  if (sameYear.some((other) => other.month === event.month) && event.day != null) {
+    return `${year}${event.month}月${event.day}日${qualifier}`;
+  }
+  return `${year}${event.month}月${qualifier}`;
 }
 
 function formatInterval(value) {
