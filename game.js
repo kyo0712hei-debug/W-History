@@ -3,7 +3,8 @@ const CARDS_PER_SIDE = 5;
 const HIGH_SCORE_KEY = "hasame-sekainendai-high-score";
 const DISPLAY_NAME_KEY = "hasame-display-name";
 const SCOPE_LABELS = {
-  all: "すべての時代・分野",
+  all: "歴史総合（全範囲）",
+  "broad-intro": "時代を横断（入門）",
   modernization: "近代化と私たち",
   "international-order": "国際秩序の変化や大衆化",
   globalization: "グローバル化と私たち",
@@ -18,20 +19,9 @@ const SCOPE_LABELS = {
   "early-cold-war": "冷戦開始・脱植民地化",
   "cold-war-growth": "冷戦・高度経済成長",
   "cold-war-end": "新自由主義・冷戦終結",
-  "globalization-era": "冷戦後のグローバル化",
-  prehistory: "先史・人類の歩み",
-  "west-asia": "西アジア・エジプト",
-  "south-asia": "南アジア",
-  "east-asia": "東アジア",
-  "central-asia": "中央アジア・内陸アジア",
-  "southeast-asia": "東南アジア",
-  "islamic-world": "イスラーム世界",
-  europe: "ヨーロッパ",
-  americas: "アメリカ大陸",
-  africa: "アフリカ",
-  oceania: "オセアニア",
-  "cross-regional": "交易・交流・地域横断"
+  "globalization-era": "冷戦後のグローバル化"
 };
+const CURRICULUM_UNITS = new Set(["B", "C", "D"]);
 const CURRICULUM_SCOPE_UNITS = {
   modernization: "B",
   "international-order": "C",
@@ -40,6 +30,11 @@ const CURRICULUM_SCOPE_UNITS = {
 
 let events = [];
 let eventHints = {};
+let deckManifestPromise = null;
+let onlineAssetsPromise = null;
+let soloLaunch = 0;
+let soloLoading = false;
+const deckCache = new Map();
 let game = null;
 let supabaseClient = null;
 let currentUser = null;
@@ -57,7 +52,7 @@ document.addEventListener("DOMContentLoaded", initialize);
 async function initialize() {
   [
     "homeScreen", "homeLanding", "gameScreen", "summaryScreen", "onlinePanel", "onlineModeSelect", "casualSetup", "roomLobby",
-    "rankedQueue", "startSolo", "multiplayer", "navSolo", "navMultiplayer", "eventCount", "roundProgress", "roundSummary", "brandHome", "scopeSelect", "hintPlaytest", "hintPlaytestLabel", "onlineBack",
+    "rankedQueue", "startSolo", "multiplayer", "navSolo", "navMultiplayer", "eventCount", "roundProgress", "roundSummary", "brandHome", "scopeSelect", "difficultySelect", "spanSelect", "minSpanLabel", "minSpan", "customSpanLabel", "customSpan", "hintPlaytest", "hintPlaytestLabel", "onlineBack",
     "playerName", "chooseCasual", "chooseRanked", "casualBack", "createRoom", "roomCodeInput", "joinRoom",
     "roomCodeDisplay", "copyRoomCode", "roomStatus", "roomPlayerCount", "roomPlayerList", "toggleReady",
     "startRoom", "leaveRoom", "rankedBack", "rankedStatus", "findRanked", "cancelRanked", "rankedRating",
@@ -75,47 +70,90 @@ async function initialize() {
     if (savedName) el.playerName.value = savedName;
   } catch {}
 
-  eventHints = window.HASAME_INLINE_HINTS ?? {};
-  if (!window.HASAME_PREVIEW) {
-    try {
-      const response = await fetch("data/event-hints.json");
-      if (response.ok) eventHints = await response.json();
-    } catch { /* Optional data: absence does not prevent a game. */ }
-  }
-  if (Array.isArray(window.HASAME_INLINE_EVENTS)) {
-    events = window.HASAME_INLINE_EVENTS.map(normalizeEvent).filter((event) => event.displayTitle);
-  } else {
-    try {
-      const paths = [
-        "data/events.json",
-        "data/pre-modern-events.json",
-        "data/curriculum-supplements.json"
-      ];
-      const responses = await Promise.all(paths.map((path) => fetch(path)));
-      const failed = responses.find((response) => !response.ok);
-      if (failed) throw new Error(`イベントデータを読み込めません (${failed.status})`);
-      const datasets = await Promise.all(responses.map((response) => response.json()));
-      events = datasets.flat().map(normalizeEvent).filter((event) => event.displayTitle);
-      if (events.length < CARDS_PER_SIDE * 2 + 1) throw new Error("イベントデータが足りません。");
-    } catch (error) {
-      showToast("イベントデータを読み込めません。ローカルサーバーから開いてください。");
-      console.error(error);
-    }
-  }
+  refreshScopeControls().catch(() => {});
+}
 
-  if (window.HASAME_PREVIEW) {
-    const availableScopes = new Set(events.map((event) => event.scope));
-    const availableUnits = new Set(events.map((event) => event.unit));
-    [...el.scopeSelect.options].forEach((option) => {
-      const parentUnit = CURRICULUM_SCOPE_UNITS[option.value];
-      if (option.value !== "all" && !availableScopes.has(option.value) && !(parentUnit && availableUnits.has(parentUnit))) {
-        option.disabled = true;
-        option.textContent += "（未収録）";
-      }
+function readEmbedded(id) {
+  const element = document.getElementById(id);
+  return element ? JSON.parse(element.textContent) : null;
+}
+
+async function readJson(path) {
+  const res = await fetch(path);
+  if (!res.ok) throw new Error(`出題データを読み込めませんでした（${res.status}）`);
+  return res.json();
+}
+
+function getDeckManifest() {
+  if (!deckManifestPromise) {
+    deckManifestPromise = Promise.resolve().then(() => readEmbedded("deck-manifest")
+      ?? readJson("data/deck-manifest.json")).catch((error) => {
+      deckManifestPromise = null;
+      throw error;
     });
   }
-  el.eventCount.textContent = events.length.toLocaleString("ja-JP");
-  updateHintPlaytestControl();
+  return deckManifestPromise;
+}
+
+function normalizePool(rows) {
+  return rows.map(normalizeEvent).filter((event) => event.displayTitle && CURRICULUM_UNITS.has(event.unit));
+}
+
+function fetchSoloDeck(scope) {
+  if (!deckCache.has(scope)) {
+    const value = (async () => {
+      const manifest = await getDeckManifest();
+      const meta = manifest.decks[scope];
+      if (!meta?.playable) throw new Error("この範囲の札が足りません。別の範囲を選んでください。");
+      let data = readEmbedded(`deck-${scope}`);
+      if (!data) {
+        if (window.HASAME_PREVIEW && meta.children) {
+          return (await Promise.all(meta.children.map(async (child) => {
+            const shard = readEmbedded(`deck-${child}`);
+            if (!shard) throw new Error("組み込みの出題データがありません。");
+            Object.assign(eventHints, shard.hints);
+            return normalizePool(shard.events);
+          }))).flat();
+        }
+        data = await readJson(`data/decks/${scope}.json`);
+      }
+      Object.assign(eventHints, data.hints);
+      return normalizePool(data.events);
+    })().catch((error) => {
+      deckCache.delete(scope);
+      throw error;
+    });
+    deckCache.set(scope, value);
+  }
+  return deckCache.get(scope);
+}
+
+function prepareOnlineAssets() {
+  if (!onlineAssetsPromise) {
+    onlineAssetsPromise = Promise.all([
+      new Promise((resolve, reject) => {
+        if (window.supabase?.createClient) return resolve();
+        const script = document.createElement("script");
+        script.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+        script.onload = resolve;
+        script.onerror = () => {
+          script.remove();
+          reject(new Error("通信対戦のライブラリを読み込めませんでした。"));
+        };
+        document.head.append(script);
+      }),
+      Promise.all(["events", "curriculum-supplements"]
+        .map((name) => readJson(`data/${name}.json`))),
+      readJson("data/event-hints.json").catch(() => ({}))
+    ]).then(([, datasets, hints]) => {
+      events = normalizePool(datasets.flat());
+      Object.assign(eventHints, hints);
+    }).catch((error) => {
+      onlineAssetsPromise = null;
+      throw error;
+    });
+  }
+  return onlineAssetsPromise;
 }
 
 function normalizeEvent(event) {
@@ -210,7 +248,7 @@ function scopeForYear(year, field) {
 }
 
 function candidateHint(event) {
-  if (!["B", "C", "D"].includes(event.unit)) return "";
+  if (!CURRICULUM_UNITS.has(event.unit)) return "";
   return eventHints[event.id] ?? "";
 }
 
@@ -219,7 +257,34 @@ function eventsInScope(scope) {
   return scope === "all" ? events : events.filter((event) => parentUnit ? event.unit === parentUnit : event.scope === scope);
 }
 
+// Once intervals are sorted, five earlier/later nonoverlapping cards can
+// be found by counting interval boundaries with binary searches.
 function eligibleTargets(pool) {
+  const bounds = pool.map(eventBounds);
+  if (pool.some((event, i) => event.sortValue != null
+      || !Number.isFinite(bounds[i][0]) || !Number.isFinite(bounds[i][1])
+      || bounds[i][1] - bounds[i][0] <= 1e-10)) return eligibleTargetsFallback(pool);
+  const starts = bounds.map((pair) => pair[0]).sort((a, b) => a - b);
+  const ends = bounds.map((pair) => pair[1]).sort((a, b) => a - b);
+  return pool.filter((_, i) => {
+    const [start, end] = bounds[i];
+    const earlier = firstTrue(ends, (value) => value - start > 1e-10);
+    const later = starts.length - firstTrue(starts, (value) => end - value <= 1e-10);
+    return earlier >= CARDS_PER_SIDE && later >= CARDS_PER_SIDE;
+  });
+}
+
+function firstTrue(values, predicate) {
+  let lo = 0, hi = values.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    if (predicate(values[mid])) hi = mid;
+    else lo = mid + 1;
+  }
+  return lo;
+}
+
+function eligibleTargetsFallback(pool) {
   return pool.filter((target) => {
     const targetTime = eventTime(target);
     let before = 0, after = 0;
@@ -234,22 +299,114 @@ function eligibleTargets(pool) {
   });
 }
 
-function updateHintPlaytestControl() {
+function selectedDifficulty(scope) {
+  return scope === "broad-intro" ? 0 : Number(el.difficultySelect.value);
+}
+
+function filterDifficulty(pool, difficulty) {
+  return pool.filter((event) => (event.minDifficulty ?? 2) <= difficulty);
+}
+
+async function refreshScopeControls() {
+  const manifest = await getDeckManifest();
+  for (const option of el.scopeSelect.options) {
+    if (option.value !== "all") {
+      option.dataset.baseLabel ??= option.textContent;
+      option.disabled = !manifest.decks[option.value]?.tiers[selectedDifficulty(option.value)]?.playable;
+      option.textContent = option.dataset.baseLabel + (option.disabled ? "（札不足）" : "");
+    }
+  }
+  if (el.scopeSelect.selectedOptions[0]?.disabled) el.scopeSelect.value = "all";
   const scope = el.scopeSelect.value;
-  const pool = scope === "all" ? [] : eventsInScope(scope).filter(candidateHint);
-  const available = window.HASAME_PREVIEW && eligibleTargets(pool).length >= ROUNDS_PER_GAME;
+  el.difficultySelect.disabled = scope === "broad-intro";
+  el.spanSelect.options[0].textContent = selectedDifficulty(scope) === 0 ? "おまかせ（最大150年で抽選）" : "おまかせ（お題に近い札）";
+  el.eventCount.textContent = manifest.tierCounts[selectedDifficulty(scope)].toLocaleString("ja-JP");
+  const available = Boolean(window.HASAME_PREVIEW && manifest.decks[scope]?.tiers[selectedDifficulty(scope)]?.hintPlayable);
   el.hintPlaytestLabel.hidden = !available;
   el.hintPlaytest.disabled = !available;
   if (!available) el.hintPlaytest.checked = false;
 }
 
-function startSelectedSolo() {
-  startGame({ mode: "solo", scope: el.scopeSelect.value,
-    hintPlaytest: !el.hintPlaytest.disabled && el.hintPlaytest.checked });
+function selectedSpan(difficulty) {
+  if (el.spanSelect.value === "custom") {
+    el.customSpan.setCustomValidity("");
+    if (!el.minSpan.reportValidity() || !el.customSpan.reportValidity()) return undefined;
+    const min = Number(el.minSpan.value);
+    const max = Number(el.customSpan.value);
+    if (min > max) {
+      el.customSpan.setCustomValidity("最大の幅は、最小の幅以上にしてください。");
+      el.customSpan.reportValidity();
+      return undefined;
+    }
+    return { min, max };
+  }
+  return el.spanSelect.value === "auto" && difficulty === 0 ? { min: 0, max: 150 } : null;
+}
+
+function prepareSoloRound(pool, span) {
+  return { pool, possible: span ? eligibleSpanTargets(pool, span) : eligibleTargets(pool) };
+}
+
+async function takeSoloScope(mixed, difficulty, span) {
+  const validScopes = mixed.used;
+  while (mixed.remaining.length) {
+    const scope = mixed.remaining[0];
+    const prepared = prepareSoloRound(filterDifficulty(await fetchSoloDeck(scope), difficulty), span);
+    mixed.remaining.shift();
+    if (!prepared.possible.length) continue;
+    const selection = { scope, ...prepared };
+    validScopes.push(selection);
+    return selection;
+  }
+  // With a restrictive custom range, reuse an eligible scope rather than
+  // breaking the width constraint. Prefer an unused target via chooseTarget.
+  if (!validScopes.length) throw new Error("指定した年代幅で札を10枚そろえられません。範囲を広げてください。");
+  return validScopes[mixed.repeat++ % validScopes.length];
+}
+
+async function startSelectedSolo() {
+  if (soloLoading) return;
+  const token = ++soloLaunch;
+  const scope = el.scopeSelect.value;
+  const difficulty = selectedDifficulty(scope);
+  const span = selectedSpan(difficulty);
+  if (span === undefined) return;
+  const hintPlaytest = !el.hintPlaytest.disabled && el.hintPlaytest.checked;
+  soloLoading = true;
+  el.startSolo.disabled = el.navSolo.disabled = el.playAgain.disabled = true;
+  el.startSolo.setAttribute("aria-busy", "true");
+  try {
+    const manifest = await getDeckManifest();
+    const eligibleScopes = manifest.randomScopes.filter((key) => manifest.decks[key].tiers[difficulty].playable);
+    const mixedScopes = scope === "all" ? { remaining: shuffle(eligibleScopes), used: [], repeat: 0 } : null;
+    const first = mixedScopes ? await takeSoloScope(mixedScopes, difficulty, span)
+      : { scope, pool: filterDifficulty(await fetchSoloDeck(scope), difficulty) };
+    if (token !== soloLaunch) return;
+    startGame({ mode: "solo", scope: first.scope, hintPlaytest, selectedPool: first.pool, selectedTargets: first.possible, mixedScopes, difficulty, span });
+  } catch (error) {
+    if (token === soloLaunch) showToast(readableError(error));
+  } finally {
+    soloLoading = false;
+    el.startSolo.disabled = el.navSolo.disabled = el.playAgain.disabled = false;
+    el.startSolo.removeAttribute("aria-busy");
+  }
+}
+
+function updateSpanControl() {
+  const custom = el.spanSelect.value === "custom";
+  el.minSpanLabel.hidden = el.customSpanLabel.hidden = !custom;
+  el.minSpan.disabled = el.customSpan.disabled = !custom;
+  el.customSpan.setCustomValidity("");
 }
 
 function bindEvents() {
-  el.scopeSelect.addEventListener("change", updateHintPlaytestControl);
+  el.spanSelect.addEventListener("change", updateSpanControl);
+  el.minSpan.addEventListener("input", () => el.customSpan.setCustomValidity(""));
+  el.customSpan.addEventListener("input", () => el.customSpan.setCustomValidity(""));
+  updateSpanControl();
+  const selectionChanged = () => refreshScopeControls().catch((error) => showToast(readableError(error)));
+  el.scopeSelect.addEventListener("change", selectionChanged);
+  el.difficultySelect.addEventListener("change", selectionChanged);
   el.startSolo.addEventListener("click", startSelectedSolo);
   el.navSolo.addEventListener("click", startSelectedSolo);
   el.multiplayer.addEventListener("click", () => {
@@ -314,6 +471,7 @@ function getSupabase() {
 }
 
 async function ensureAuthenticated() {
+  await prepareOnlineAssets();
   const client = getSupabase();
   const { data: sessionData, error: sessionError } = await client.auth.getSession();
   if (sessionError) throw sessionError;
@@ -333,6 +491,7 @@ async function ensureAuthenticated() {
 }
 
 function showOnlinePanel() {
+  soloLaunch++;
   el.homeScreen.hidden = false;
   el.homeLanding.hidden = true;
   el.gameScreen.hidden = true;
@@ -360,6 +519,7 @@ function showScreen(screenId) {
 }
 
 function showHome() {
+  soloLaunch++;
   if (queueTimer) cancelRankedSearch();
   cleanupChannels();
   onlineSession = null;
@@ -699,20 +859,20 @@ function cleanupChannels() {
   rankedProgressTimer = null;
 }
 
-function startGame({ mode = "solo", seed = null, scope = "all", hintPlaytest = false } = {}) {
-  if (!events.length) {
+function startGame({ mode = "solo", seed = null, scope = "all", hintPlaytest = false, selectedPool = null, selectedTargets = null, mixedScopes = null, difficulty = 2, span = null } = {}) {
+  if (!selectedPool && !events.length) {
     showToast("イベントデータを読み込めません。ローカルサーバーから開いてください。");
     return;
   }
-  let pool = eventsInScope(scope);
+  let pool = selectedPool ?? eventsInScope(scope);
   if (hintPlaytest && mode === "solo") pool = pool.filter(candidateHint);
-  const possible = eligibleTargets(pool);
-  if (possible.length < ROUNDS_PER_GAME) {
-    showToast("この範囲の札がまだ足りません。別の範囲を選んでください。");
+  const possible = selectedTargets ?? (span ? eligibleSpanTargets(pool, span) : eligibleTargets(pool));
+  if (possible.length < (mixedScopes || span ? 1 : ROUNDS_PER_GAME)) {
+    showToast(span ? "指定した年代幅で札を10枚そろえられません。範囲を広げてください。" : "この範囲の札がまだ足りません。別の範囲を選んでください。");
     return;
   }
   game = {
-    mode, seed, scope, pool, possible,
+    mode, seed, scope, pool, possible, mixedScopes, difficulty, span, loadingRound: false,
     roundNumber: 0, total: 0, usedTargets: [], current: null,
     rounds: [],
     left: null, right: null, selectedId: null, answered: false,
@@ -720,7 +880,7 @@ function startGame({ mode = "solo", seed = null, scope = "all", hintPlaytest = f
     lastCorrect: false, matchStatus: onlineSession?.match?.status || null
   };
   el.totalScore.textContent = "0";
-  el.modeLabel.textContent = mode === "solo" ? "ひとりで"
+  el.modeLabel.textContent = mode === "solo" ? (SCOPE_LABELS[scope] ?? "ひとりで")
     : mode === "casual" ? "カジュアル"
     : "ランク";
   el.rankBattleBar.hidden = mode !== "ranked";
@@ -740,18 +900,14 @@ function createRound() {
     showHome();
     return;
   }
-  const before = game.pool
-    .filter((event) => event.id !== target.id && canCompare(event, target) && eventTime(event) < eventTime(target))
-    .sort((a, b) => eventTime(b) - eventTime(a))
-    .slice(0, CARDS_PER_SIDE);
-  const after = game.pool
-    .filter((event) => event.id !== target.id && canCompare(event, target) && eventTime(event) > eventTime(target))
-    .sort((a, b) => eventTime(a) - eventTime(b))
-    .slice(0, CARDS_PER_SIDE);
+  let [before, after] = comparableSides(game.pool, target);
+  [before, after] = game.span ? drawSpanCards(before, after, game.span, game.random)
+    : [before.slice(0, CARDS_PER_SIDE), after.slice(0, CARDS_PER_SIDE)];
 
   game.roundNumber = nextNumber;
   game.usedTargets.push(target.id);
-  game.current = { target, options: shuffle([...before, ...after], game.random), before, after };
+  const candidateSpan = eventTime(after.at(-1)) - eventTime(before.at(-1));
+  game.current = { target, options: shuffle([...before, ...after], game.random), before, after, candidateSpan };
   game.left = null;
   game.right = null;
   game.selectedId = null;
@@ -775,6 +931,85 @@ function createRound() {
   renderSlots();
   renderOptions();
   updatePlacementControls();
+  // Warm only the next selected scope, while the player is answering.
+  const active = game;
+  const upcoming = active.mixedScopes?.remaining[0];
+  if (upcoming) window.setTimeout(() => {
+    if (game === active) fetchSoloDeck(upcoming).catch(() => {});
+  }, 200);
+}
+
+function comparableSides(pool, target) {
+  const time = eventTime(target);
+  const before = [], after = [];
+  for (const event of pool) {
+    if (event.id === target.id || !canCompare(event, target)) continue;
+    const value = eventTime(event);
+    if (value < time) before.push(event);
+    if (value > time) after.push(event);
+  }
+  return [before.sort((a, b) => eventTime(b) - eventTime(a)), after.sort((a, b) => eventTime(a) - eventTime(b))];
+}
+
+// Enumerate the admissible outer pairs without enumerating all ten-card sets.
+// To be the outermost card on its side, a card must have at least four closer
+// comparable cards available. Either end may be closer than the upper bound.
+function spanPairs(before, after, { min, max }, visit) {
+  if (before.length < CARDS_PER_SIDE || after.length < CARDS_PER_SIDE) return false;
+  const first = CARDS_PER_SIDE - 1;
+  const earlier = before.map(eventTime), later = after.map(eventTime);
+  if (later[first] - earlier[first] > max + 1e-10) return false;
+  let found = false, lower = later.length, upper = later.length;
+  for (let i = first; i < earlier.length; i++) {
+    while (lower > first && later[lower - 1] - earlier[i] >= min - 1e-10) lower--;
+    while (upper > first && later[upper - 1] - earlier[i] > max + 1e-10) upper--;
+    if (lower >= upper) continue;
+    if (!visit) return true;
+    found = true;
+    visit(i, lower, upper);
+  }
+  return found;
+}
+
+function eligibleSpanTargets(pool, span) {
+  const possible = eligibleTargets(pool);
+  // An unrestricted lower bound only needs the fifth closest card per side.
+  // Use one common sort, then walk away from each target until each side has five.
+  if (span.min === 0) {
+    const ordered = pool.map((e) => [e, eventTime(e)]).sort((a, b) => a[1] - b[1]);
+    const positions = new Map(ordered.map(([e], i) => [e.id, i]));
+    return possible.filter((target) => {
+      const pos = positions.get(target.id), time = ordered[pos][1];
+      const fifth = (step) => {
+        let seen = 0;
+        for (let i = pos + step; i >= 0 && i < ordered.length; i += step) {
+          const [candidate, date] = ordered[i];
+          if (Math.abs(date - time) > span.max + 1e-10) break;
+          if (date !== time && canCompare(candidate, target) && ++seen === CARDS_PER_SIDE) return date;
+        }
+        return NaN;
+      };
+      return fifth(1) - fifth(-1) <= span.max + 1e-10;
+    });
+  }
+  return possible.filter((target) => spanPairs(...comparableSides(pool, target), span));
+}
+
+function drawSpanCards(before, after, span, random) {
+  let left, right, pairCount = 0;
+  spanPairs(before, after, span, (i, lower, upper) => {
+    // Reservoir sample across bounded pairs, weighting each row by its length.
+    const count = upper - lower;
+    pairCount += count;
+    const sample = Math.floor(random() * pairCount);
+    if (sample < count) [left, right] = [i, lower + sample];
+  });
+  const drawSide = (cards, outer) => {
+    const indexes = shuffle(Array.from({ length: outer }, (_, i) => i), random)
+      .slice(0, CARDS_PER_SIDE - 1).sort((a, b) => a - b);
+    return [...indexes.map((i) => cards[i]), cards[outer]];
+  };
+  return [drawSide(before, left), drawSide(after, right)];
 }
 
 function chooseTarget() {
@@ -921,7 +1156,10 @@ function submitAnswer() {
     ? `${formatRevealDate(game.left, [target, ...options])} の出来事 → お題 → ${formatRevealDate(game.right, [target, ...options])} の出来事`
     : "";
   el.roundPoints.textContent = points.toLocaleString("ja-JP");
-  el.gapNote.textContent = correct ? `間隔 約${formatInterval(gap)}` : "0点";
+  const answerGap = correct ? `選んだ札の間隔 約${formatInterval(gap)}` : "0点";
+  el.gapNote.textContent = game.mode === "solo"
+    ? `${answerGap} ／ 候補全体 約${formatInterval(game.current.candidateSpan)}`
+    : (correct ? `間隔 約${formatInterval(gap)}` : "0点");
 
   renderSlots();
   renderOptions();
@@ -956,7 +1194,7 @@ function renderReview(target, options, left, right) {
 }
 
 async function advanceRound() {
-  if (!game.answered) return;
+  if (!game.answered || game.loadingRound) return;
   if (game.mode === "ranked" && !game.rankResolved) return;
   if (game.mode === "ranked" && game.matchStatus === "completed") {
     await finishGame();
@@ -965,6 +1203,29 @@ async function advanceRound() {
   if (game.roundNumber >= ROUNDS_PER_GAME) {
     await finishGame();
     return;
+  }
+  if (game.mixedScopes) {
+    const active = game;
+    active.loadingRound = true;
+    el.nextRound.disabled = true;
+    el.nextRound.textContent = "読み込み中…";
+    try {
+      const { scope, pool, possible } = await takeSoloScope(active.mixedScopes, active.difficulty, active.span);
+      if (game !== active) return;
+      active.pool = pool;
+      active.possible = possible;
+      active.scope = scope;
+      el.modeLabel.textContent = SCOPE_LABELS[scope];
+    } catch (error) {
+      if (game === active) {
+        el.nextRound.disabled = false;
+        el.nextRound.textContent = "もう一度読み込む";
+        showToast(readableError(error));
+      }
+      return;
+    } finally {
+      active.loadingRound = false;
+    }
   }
   createRound();
   window.scrollTo({ top: 0, behavior: "smooth" });

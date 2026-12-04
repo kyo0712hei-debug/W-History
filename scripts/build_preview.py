@@ -12,31 +12,25 @@ def main() -> None:
     html = (ROOT / "index.html").read_text(encoding="utf-8")
     css = (ROOT / "styles.css").read_text(encoding="utf-8")
     game = (ROOT / "game.js").read_text(encoding="utf-8")
-    data = []
-    for filename in (
-        "events.json",
-        "pre-modern-events.json",
-        "curriculum-supplements.json",
-    ):
-        data.extend(json.loads((ROOT / "data" / filename).read_text(encoding="utf-8")))
-
     html = html.replace('<link rel="stylesheet" href="styles.css">', f"<style>\n{css}\n</style>")
-    html = html.replace('  <script src="supabase-config.js"></script>\n', "")
-    html = html.replace('  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n', "")
+    html = html.replace('  <script src="supabase-config.js" defer></script>\n', "")
     html = html.replace('  <script src="game.js" defer></script>\n', "")
 
-    inline_data = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
-    inline_data = inline_data.replace("<", "\\u003c")
-    hints = json.loads((ROOT / "data" / "event-hints.json").read_text(encoding="utf-8"))
-    inline_hints = json.dumps(hints, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
-    injected = (
-        "<script>window.HASAME_PREVIEW=true;"
-        f"window.HASAME_INLINE_EVENTS={inline_data};window.HASAME_INLINE_HINTS={inline_hints};</script>\n"
-        f"<script>\n{game}\n</script>\n"
-    )
+    manifest = json.loads((ROOT / "data" / "deck-manifest.json").read_text(encoding="utf-8"))
+
+    def embed(identifier: str, value: str) -> str:
+        safe = value.strip().replace("<", "\\u003c")
+        return f'<script type="application/json" id="{identifier}">{safe}</script>\n'
+
+    data_dir = ROOT / "data"
+    shards = [embed("deck-manifest", (data_dir / "deck-manifest.json").read_text(encoding="utf-8"))]
+    for key, meta in manifest["decks"].items():
+        if "children" not in meta:
+            shards.append(embed(f"deck-{key}", (data_dir / "decks" / f"{key}.json").read_text(encoding="utf-8")))
+    injected = "".join(shards) + f"<script>window.HASAME_PREVIEW=true;\n{game}\n</script>\n"
     html = html.replace("</body>", f"{injected}</body>")
     (ROOT / "preview-standalone.html").write_text(html, encoding="utf-8")
-    print(f"preview-standalone.html: {len(data):,} cards")
+    print(f"preview-standalone.html: {manifest['total']:,} cards")
 
 
 if __name__ == "__main__":
