@@ -27,9 +27,11 @@ def main() -> None:
 
     inline_data = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     inline_data = inline_data.replace("<", "\\u003c")
+    hints = json.loads((ROOT / "data" / "event-hints.json").read_text(encoding="utf-8"))
+    inline_hints = json.dumps(hints, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     injected = (
         "<script>window.HASAME_PREVIEW=true;"
-        f"window.HASAME_INLINE_EVENTS={inline_data};</script>\n"
+        f"window.HASAME_INLINE_EVENTS={inline_data};window.HASAME_INLINE_HINTS={inline_hints};</script>\n"
         f"<script>\n{game}\n</script>\n"
     )
     html = html.replace("</body>", f"{injected}</body>")
