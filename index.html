@@ -18,9 +18,9 @@
       </a>
       <nav class="main-nav" aria-label="ゲームモード">
         <button class="nav-link is-active" id="navSolo" type="button">ひとりで</button>
-        <button class="nav-link" id="navMultiplayer" type="button">みんなで</button>
+        <button class="nav-link" id="navMultiplayer" type="button" disabled>みんなで <small>未実装</small></button>
       </nav>
-      <div class="header-count"><strong id="eventCount">1,686</strong><span>枚</span></div>
+      <div class="header-count"><strong id="eventCount">307</strong><span>枚</span></div>
     </header>
 
     <main id="homeScreen" class="screen home-screen">
@@ -30,12 +30,9 @@
           <button class="mode-card mode-solo" id="startSolo" type="button">
             <span class="mode-tag">SOLO</span><strong>ひとりで</strong>
           </button>
-          <button class="mode-card mode-online" id="multiplayer" type="button">
-            <span class="mode-tag">MULTIPLAYER</span><strong>みんなで</strong>
+          <button class="mode-card mode-online" id="multiplayer" type="button" disabled>
+            <span class="mode-tag">MULTIPLAYER</span><strong>みんなで</strong><span class="mode-disabled-label">未実装</span>
           </button>
-          <a class="mode-card mode-causal" href="causal.html">
-            <span class="mode-tag">歴史総合 · 3問</span><strong>つながり編</strong>
-          </a>
         </aside>
 
         <section class="home-stage" aria-label="歴史イベントカードの見本">
@@ -47,14 +44,32 @@
           <div class="stage-card stage-card-right"><span>イラン戦争勃発</span></div>
         </section>
 
+      </div>
+
+      <section class="online-panel" id="difficultyPanel" hidden aria-labelledby="difficultyHeading">
+        <div class="online-heading">
+          <h2 id="difficultyHeading" tabindex="-1">難易度を選ぶ</h2>
+          <button class="text-button" id="difficultyBack" type="button">ホーム</button>
+        </div>
+        <div class="online-mode-grid difficulty-grid">
+          <button class="online-mode-card" id="beginnerMode" type="button"><strong>初級</strong><span>前後の出来事を年代順に並べる</span></button>
+          <button class="online-mode-card" type="button" disabled><strong>中級</strong><span>未実装</span></button>
+          <button class="online-mode-card" type="button" disabled><strong>上級</strong><span>未実装</span></button>
+        </div>
+      </section>
+
+      <section class="online-panel" id="soloSetup" hidden>
+        <div class="online-heading">
+          <h2 id="soloSetupTitle" tabindex="-1">ひとりで・初級</h2>
+          <button class="text-button" id="soloSetupBack" type="button">← 難易度</button>
+        </div>
         <aside class="home-tools">
           <div class="scope-panel">
             <div class="scope-panel-heading"><h2>出題範囲</h2></div>
             <label class="scope-picker">
-              <span>時代・分野</span>
+              <span>お題の時代・分野</span>
               <select id="scopeSelect" aria-label="出題範囲">
               <option value="all">歴史総合（全範囲）</option>
-              <option value="broad-intro">時代を横断（入門）</option>
               <optgroup label="近代化と私たち">
                 <option value="modernization">全体</option>
                 <option value="eighteenth-century">18世紀の世界とアジア</option>
@@ -78,42 +93,22 @@
               </optgroup>
               </select>
             </label>
-            <label class="scope-picker difficulty-picker">
-              <span>難易度</span>
-              <select id="difficultySelect" aria-label="難易度">
-                <option value="0">入門</option>
-                <option value="1" selected>普通</option>
-                <option value="2">上級</option>
-              </select>
-            </label>
-            <label class="scope-picker difficulty-picker">
-              <span>候補札の年代幅</span>
-              <select id="spanSelect" aria-label="候補札の年代幅">
-                <option value="auto">難易度に合わせる</option>
-                <option value="near">お題に近い札を優先</option>
-                <option value="custom">上下限を指定して抽選</option>
-              </select>
-            </label>
-            <label class="scope-picker custom-span" id="minSpanLabel" hidden>
-              <span>最小の幅（年）</span>
-              <input id="minSpan" type="number" min="0" max="326" step="1" value="0" required disabled>
-            </label>
-            <label class="scope-picker custom-span" id="customSpanLabel" hidden>
-              <span>最大の幅（年）</span>
-              <input id="customSpan" type="number" min="1" max="327" step="1" value="150" required disabled>
-            </label>
+            <p id="causalCoverage" class="causal-coverage" aria-live="polite">除外ペアとお題候補を読み込み中</p>
+            <p class="causal-coverage">全範囲でお題は297枚。除外ペアを避け、最大150年の幅から前後5枚ずつ抽選します。年代は年表の代表時点で判定します。時代・分野の指定はお題にのみ適用します。</p>
             <label class="hint-playtest" id="hintPlaytestLabel" hidden>
               <input type="checkbox" id="hintPlaytest" disabled> ヒント付きの札だけで試遊
             </label>
           </div>
         </aside>
-      </div>
+        <button id="startBeginnerSolo" class="primary-button" type="button">スタート</button>
+      </section>
 
       <section class="online-panel" id="onlinePanel" hidden>
         <div class="online-heading">
-          <h2>みんなで</h2>
-          <button class="text-button" id="onlineBack" type="button">ホーム</button>
+          <h2 id="onlineTitle" tabindex="-1">みんなで・初級</h2>
+          <button class="text-button" id="onlineBack" type="button">← 難易度</button>
         </div>
+        <p class="rank-note" id="onlinePreviewNote" hidden>この単独HTMLでは対戦メニューまで試せます。ルーム対戦・ランク対戦はサーバー版が必要です。</p>
         <label class="name-field">
           <span>プレイヤー名</span>
           <input id="playerName" maxlength="20" autocomplete="nickname">

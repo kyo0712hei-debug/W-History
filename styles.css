@@ -370,3 +370,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .custom-span[hidden] { display: none; }
 .custom-span { margin-top: 6px; }
 .custom-span input { width: 100%; min-width: 0; min-height: 38px; padding: 6px 9px; color: #f8f6ff; background: #17142b; border: 1px solid rgb(203 188 255 / 38%); border-radius: 8px; font: inherit; }
+
+.causal-coverage { font-size: 13px; line-height: 1.55; margin: .5em 0; overflow-wrap: anywhere; }
+.causal-review { grid-column: 1 / -1; padding-bottom: 4px; font-size: .87rem; min-width: 0; overflow-wrap: anywhere; }
+.causal-review p { margin: 0 0 .35em; }
+.causal-review a { color: #acc9ff; display: inline-block; margin: 0 .75em .35em 0; }
+
+.difficulty-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.difficulty-grid .online-mode-card:disabled { opacity: .68; cursor: not-allowed; transform: none; }
+#soloSetup .home-tools { margin: 0 0 16px; }
+@media (max-width: 560px) { .difficulty-grid { grid-template-columns: 1fr; } }
+
+.mode-online:disabled, .nav-link:disabled { opacity: .72; cursor: not-allowed; transform: none; }
+.mode-disabled-label { display: block; margin: 5px 0 0; font-size: .84rem; font-weight: 700; }

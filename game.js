@@ -31,9 +31,12 @@ const CURRICULUM_SCOPE_UNITS = {
 let events = [];
 let eventHints = {};
 let deckManifestPromise = null;
+let causalGraphPromise = null;
 let onlineAssetsPromise = null;
 let soloLaunch = 0;
 let soloLoading = false;
+let selectedMode = "solo";
+const INTRO_SPAN = Object.freeze({min: 0, max: 150});
 const deckCache = new Map();
 let game = null;
 let supabaseClient = null;
@@ -51,8 +54,8 @@ document.addEventListener("DOMContentLoaded", initialize);
 
 async function initialize() {
   [
-    "homeScreen", "homeLanding", "gameScreen", "summaryScreen", "onlinePanel", "onlineModeSelect", "casualSetup", "roomLobby",
-    "rankedQueue", "startSolo", "multiplayer", "navSolo", "navMultiplayer", "eventCount", "roundProgress", "roundSummary", "brandHome", "scopeSelect", "difficultySelect", "spanSelect", "minSpanLabel", "minSpan", "customSpanLabel", "customSpan", "hintPlaytest", "hintPlaytestLabel", "onlineBack",
+    "homeScreen", "homeLanding", "difficultyPanel", "difficultyHeading", "difficultyBack", "beginnerMode", "soloSetup", "soloSetupTitle", "soloSetupBack", "startBeginnerSolo", "onlineTitle", "onlinePreviewNote", "gameScreen", "summaryScreen", "onlinePanel", "onlineModeSelect", "casualSetup", "roomLobby",
+    "rankedQueue", "startSolo", "multiplayer", "navSolo", "navMultiplayer", "eventCount", "causalCoverage", "roundProgress", "roundSummary", "brandHome", "scopeSelect", "hintPlaytest", "hintPlaytestLabel", "onlineBack",
     "playerName", "chooseCasual", "chooseRanked", "casualBack", "createRoom", "roomCodeInput", "joinRoom",
     "roomCodeDisplay", "copyRoomCode", "roomStatus", "roomPlayerCount", "roomPlayerList", "toggleReady",
     "startRoom", "leaveRoom", "rankedBack", "rankedStatus", "findRanked", "cancelRanked", "rankedRating",
@@ -142,13 +145,8 @@ function prepareOnlineAssets() {
         };
         document.head.append(script);
       }),
-      Promise.all(["events", "curriculum-supplements"]
-        .map((name) => readJson(`data/${name}.json`))),
-      readJson("data/event-hints.json").catch(() => ({}))
-    ]).then(([, datasets, hints]) => {
-      events = normalizePool(datasets.flat());
-      Object.assign(eventHints, hints);
-    }).catch((error) => {
+      getCausalGraph()
+    ]).then(([, graph]) => graph).catch((error) => {
       onlineAssetsPromise = null;
       throw error;
     });
@@ -300,124 +298,140 @@ function eligibleTargetsFallback(pool) {
 }
 
 function selectedDifficulty(scope) {
-  return scope === "broad-intro" ? 0 : Number(el.difficultySelect.value);
+  return 0; // Only beginner is available in either mode.
 }
 
 function filterDifficulty(pool, difficulty) {
   return pool.filter((event) => (event.minDifficulty ?? 2) <= difficulty);
 }
 
+function causalIndex(raw) {
+  const cards = new Map(raw.cards.map((event) => [event.id, normalizeEvent(event)]));
+  const links = new Map();
+  for (const relation of raw.relations) {
+    if (relation.status !== "verified" || !relation.explanation ||
+        !relation.sources?.some(([, address]) => address.startsWith("https://"))) continue;
+    const a = cards.get(relation.cause), b = cards.get(relation.effect);
+    if (!a || !b || eventTime(a) >= eventTime(b) || !canCompare(a, b)) continue;
+    if (!links.has(a.id)) links.set(a.id, new Map());
+    if (!links.has(b.id)) links.set(b.id, new Map());
+    links.get(a.id).set(b.id, relation);
+    links.get(b.id).set(a.id, relation);
+  }
+  return { cards, links, negative: new Map((raw.negative ?? []).map(e=>[[e.a,e.b].sort().join("|"),e])), catalogCount: raw.catalogCount, relationCount: [...links.values()].reduce((n,m)=>n+m.size,0)/2 };
+}
+function pairedKey(a, b) { return a < b ? a + "|" + b : b + "|" + a; }
+function index365(raw) {
+  const cards = new Map(raw.cards.map(e => [e.id, normalizeEvent(e)]));
+  const blocked = new Set(raw.excluded.map(([a, b]) => pairedKey(a, b)));
+  const links = new Map();
+  for (const r of raw.relations) links.set(pairedKey(r.cause, r.effect), r);
+  const sides = new Map();
+  for (const t of cards.values()) {
+    const before = [], after = [];
+    for (const e of cards.values()) {
+      if (t.id === e.id || blocked.has(pairedKey(t.id, e.id)) || (t.date && t.date === e.date)) continue;
+      (e.order < t.order ? before : after).push(e);
+    }
+    sides.set(t.id, [before.reverse(), after]);
+  }
+  return { cards, sides, blocked, links365: links, targetIds: new Set(raw.targets), catalogCount: cards.size, count365: raw.allowedCount };
+}
+function gameOrder(event) { return event.order ?? eventTime(event); }
+function usesDates(span) { return span && (span.min > 0 || Number.isFinite(span.max)); }
+function draw365Sides(graph, target, span, rng) {
+  const sides = candidateSides365(graph, target, span);
+  if (usesDates(span)) return drawSpanCards(...sides, span, rng);
+  if (!span) return sides.map(side => side.slice(0, CARDS_PER_SIDE));
+  return sides.map((side, i) => shuffle(side, rng).slice(0,CARDS_PER_SIDE)
+    .sort((a,b) => (i === 0 ? -1 : 1) * (a.order-b.order)));
+}
+function candidateSides365(graph, target, span) {
+  const sides = graph.sides.get(target.id);
+  if (!usesDates(span)) return sides;
+  return sides.map((side, i) => side.filter(e => !e.masked && (target.masked || (i === 0 ? eventTime(e) < eventTime(target) : eventTime(e) > eventTime(target))))
+    .sort((a,b) => (i===0 ? -1 : 1)*(eventTime(a)-eventTime(b))));
+}
+
+function getCausalGraph() {
+  causalGraphPromise ??= Promise.resolve().then(async () => {
+    return index365(readEmbedded("intro-365") ?? await readJson("beginner-297.json"));
+  }).catch((error) => { causalGraphPromise = null; throw error; });
+  return causalGraphPromise;
+}
+function inspectCausalPair(graph, cardA, cardB) {
+  if (graph.links365) {
+    const key = pairedKey(cardA, cardB);
+    if (graph.blocked.has(key)) return {status:"excluded",relation:null};
+    const relation = graph.links365.get(key);
+    return relation ? {status:"explained",relation} : {status:"allowed",relation:null};
+  }
+  const relation = graph.links.get(cardA)?.get(cardB);
+  if (relation) return {status:"verified",relation};
+  const finding=graph.negative?.get([cardA,cardB].sort().join("|"));
+  return finding ? {status:"no_evidence",relation:null,finding} : {status:"unreviewed",relation:null};
+}
+function scopeAllows(event, scope) {
+  return scope === "all" || scope === "broad-intro" ||
+    (CURRICULUM_SCOPE_UNITS[scope] ? event.unit === CURRICULUM_SCOPE_UNITS[scope] : event.scope === scope);
+}
+function causalSides(graph, target, scope) {
+  if (graph.sides) return graph.sides.get(target.id);
+  const related = [...(graph.links.get(target.id) ?? new Map()).keys()].map(id => graph.cards.get(id));
+  return comparableSides(related, target).map((side, index) => side.sort((a,b) =>
+    (index === 0 ? -1 : 1) * (eventTime(a) - eventTime(b)) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)));
+}
+function causalTargets(graph, scope, span) {
+  return [...graph.cards.values()].filter((target) => {
+    if (!scopeAllows(target, scope)) return false;
+    if (graph.targetIds && !graph.targetIds.has(target.id)) return false;
+    const [before, after] = graph.sides ? candidateSides365(graph, target, span) : causalSides(graph, target, scope);
+    return (graph.sides ? usesDates(span) : span) ? spanPairs(before, after, span) :
+      before.length >= CARDS_PER_SIDE && after.length >= CARDS_PER_SIDE;
+  });
+}
 async function refreshScopeControls() {
-  const manifest = await getDeckManifest();
+  const graph = await getCausalGraph();
+  const oldScope = el.scopeSelect.value;
   for (const option of el.scopeSelect.options) {
-    if (option.value !== "all") {
-      option.dataset.baseLabel ??= option.textContent;
-      option.disabled = !manifest.decks[option.value]?.tiers[selectedDifficulty(option.value)]?.playable;
-      option.textContent = option.dataset.baseLabel + (option.disabled ? "（札不足）" : "");
-    }
+    option.dataset.baseLabel ??= option.textContent;
+    option.disabled = option.value !== "all" && !causalTargets(graph, option.value, INTRO_SPAN).length;
+    option.textContent = option.dataset.baseLabel + (option.disabled ? "（候補札が不足）" : "");
   }
-  if (el.scopeSelect.selectedOptions[0]?.disabled) el.scopeSelect.value = "all";
-  const scope = el.scopeSelect.value;
-  el.difficultySelect.disabled = scope === "broad-intro";
-  el.spanSelect.options[0].textContent = selectedDifficulty(scope) === 0 ? "おまかせ（最大150年で抽選）" : "おまかせ（お題に近い札）";
-  el.eventCount.textContent = manifest.tierCounts[selectedDifficulty(scope)].toLocaleString("ja-JP");
-  const available = Boolean(window.HASAME_PREVIEW && manifest.decks[scope]?.tiers[selectedDifficulty(scope)]?.hintPlayable);
-  el.hintPlaytestLabel.hidden = !available;
-  el.hintPlaytest.disabled = !available;
-  if (!available) el.hintPlaytest.checked = false;
+  el.scopeSelect.value = Array.from(el.scopeSelect.options).find(o=>o.value===oldScope && !o.disabled)?.value ?? "all";
+  const eligible = causalTargets(graph, el.scopeSelect.value, INTRO_SPAN);
+  el.causalCoverage.textContent = `除外ペア：${graph.blocked.size}組 ／ この設定で出題可能：${eligible.length}題`;
+  el.eventCount.textContent = graph.targetIds.size.toLocaleString("ja-JP");
 }
-
-function selectedSpan(difficulty) {
-  if (el.spanSelect.value === "custom") {
-    el.customSpan.setCustomValidity("");
-    if (!el.minSpan.reportValidity() || !el.customSpan.reportValidity()) return undefined;
-    const min = Number(el.minSpan.value);
-    const max = Number(el.customSpan.value);
-    if (min > max) {
-      el.customSpan.setCustomValidity("最大の幅は、最小の幅以上にしてください。");
-      el.customSpan.reportValidity();
-      return undefined;
-    }
-    return { min, max };
-  }
-  return el.spanSelect.value === "auto" && difficulty === 0 ? { min: 0, max: 150 } : null;
-}
-
-function prepareSoloRound(pool, span) {
-  return { pool, possible: span ? eligibleSpanTargets(pool, span) : eligibleTargets(pool) };
-}
-
-async function takeSoloScope(mixed, difficulty, span) {
-  const validScopes = mixed.used;
-  while (mixed.remaining.length) {
-    const scope = mixed.remaining[0];
-    const prepared = prepareSoloRound(filterDifficulty(await fetchSoloDeck(scope), difficulty), span);
-    mixed.remaining.shift();
-    if (!prepared.possible.length) continue;
-    const selection = { scope, ...prepared };
-    validScopes.push(selection);
-    return selection;
-  }
-  // With a restrictive custom range, reuse an eligible scope rather than
-  // breaking the width constraint. Prefer an unused target via chooseTarget.
-  if (!validScopes.length) throw new Error("指定した年代幅で札を10枚そろえられません。範囲を広げてください。");
-  return validScopes[mixed.repeat++ % validScopes.length];
-}
-
 async function startSelectedSolo() {
   if (soloLoading) return;
-  const token = ++soloLaunch;
   const scope = el.scopeSelect.value;
   const difficulty = selectedDifficulty(scope);
-  const span = selectedSpan(difficulty);
-  if (span === undefined) return;
-  const hintPlaytest = !el.hintPlaytest.disabled && el.hintPlaytest.checked;
+  const span = INTRO_SPAN;
+  const token = ++soloLaunch;
   soloLoading = true;
-  el.startSolo.disabled = el.navSolo.disabled = el.playAgain.disabled = true;
-  el.startSolo.setAttribute("aria-busy", "true");
+  el.startBeginnerSolo.disabled = el.playAgain.disabled = true;
   try {
-    const manifest = await getDeckManifest();
-    const eligibleScopes = manifest.randomScopes.filter((key) => manifest.decks[key].tiers[difficulty].playable);
-    const mixedScopes = scope === "all" ? { remaining: shuffle(eligibleScopes), used: [], repeat: 0 } : null;
-    const first = mixedScopes ? await takeSoloScope(mixedScopes, difficulty, span)
-      : { scope, pool: filterDifficulty(await fetchSoloDeck(scope), difficulty) };
+    const graph = await getCausalGraph();
     if (token !== soloLaunch) return;
-    startGame({ mode: "solo", scope: first.scope, hintPlaytest, selectedPool: first.pool, selectedTargets: first.possible, mixedScopes, difficulty, span });
-  } catch (error) {
-    if (token === soloLaunch) showToast(readableError(error));
-  } finally {
-    soloLoading = false;
-    el.startSolo.disabled = el.navSolo.disabled = el.playAgain.disabled = false;
-    el.startSolo.removeAttribute("aria-busy");
-  }
-}
-
-function updateSpanControl() {
-  const custom = el.spanSelect.value === "custom";
-  el.minSpanLabel.hidden = el.customSpanLabel.hidden = !custom;
-  el.minSpan.disabled = el.customSpan.disabled = !custom;
-  el.customSpan.setCustomValidity("");
+    const possible = causalTargets(graph, scope, span);
+    if (!possible.length) {
+      throw new Error("この条件では、使用できる札が前後5枚ずつそろいません。出題範囲を広げてください。");
+    }
+    startGame({mode:"solo",scope,selectedPool:[...graph.cards.values()],selectedTargets:possible,difficulty,span,graph});
+  } catch (error) { showToast(readableError(error)); }
+  finally { soloLoading = false; el.startBeginnerSolo.disabled = el.playAgain.disabled = false; }
 }
 
 function bindEvents() {
-  el.spanSelect.addEventListener("change", updateSpanControl);
-  el.minSpan.addEventListener("input", () => el.customSpan.setCustomValidity(""));
-  el.customSpan.addEventListener("input", () => el.customSpan.setCustomValidity(""));
-  updateSpanControl();
-  const selectionChanged = () => refreshScopeControls().catch((error) => showToast(readableError(error)));
-  el.scopeSelect.addEventListener("change", selectionChanged);
-  el.difficultySelect.addEventListener("change", selectionChanged);
-  el.startSolo.addEventListener("click", startSelectedSolo);
-  el.navSolo.addEventListener("click", startSelectedSolo);
-  el.multiplayer.addEventListener("click", () => {
-    if (window.HASAME_PREVIEW) showToast("通信対戦はオンライン版で利用できます。");
-    else showOnlinePanel();
-  });
-  el.navMultiplayer.addEventListener("click", () => {
-    if (window.HASAME_PREVIEW) showToast("通信対戦はオンライン版で利用できます。");
-    else showOnlinePanel();
-  });
-  el.onlineBack.addEventListener("click", showHome);
+  el.scopeSelect.addEventListener("change", () =>
+    refreshScopeControls().catch(error => showToast(readableError(error))));
+  [el.startSolo, el.navSolo].forEach(button => button.addEventListener("click", () => showDifficulty("solo")));
+  el.difficultyBack.addEventListener("click", showHome);
+  el.soloSetupBack.addEventListener("click", () => showDifficulty("solo"));
+  el.beginnerMode.addEventListener("click", () => selectedMode === "online" ? showOnlinePanel() : showSoloSetup());
+  el.startBeginnerSolo.addEventListener("click", startSelectedSolo);
+  el.onlineBack.addEventListener("click", () => showDifficulty("online"));
   el.chooseCasual.addEventListener("click", () => showOnlineSection("casualSetup"));
   el.chooseRanked.addEventListener("click", () => showOnlineSection("rankedQueue"));
   el.casualBack.addEventListener("click", () => showOnlineSection("onlineModeSelect"));
@@ -439,7 +453,10 @@ function bindEvents() {
   el.backHome.addEventListener("click", showHome);
   el.brandHome.addEventListener("click", (event) => { event.preventDefault(); showHome(); });
   el.summaryHome.addEventListener("click", showHome);
-  el.playAgain.addEventListener("click", startSelectedSolo);
+  el.playAgain.addEventListener("click", () => {
+    if (game?.mode === "solo") startSelectedSolo();
+    else showDifficulty("online");
+  });
   el.putLeft.addEventListener("click", () => placeSelected("left"));
   el.putRight.addEventListener("click", () => placeSelected("right"));
   el.leftSlot.addEventListener("click", () => selectPlacedCard("left"));
@@ -490,8 +507,29 @@ async function ensureAuthenticated() {
   return currentUser;
 }
 
+function showDifficulty(mode) {
+  showHome();
+  selectedMode = mode;
+  el.homeLanding.hidden = true;
+  el.difficultyPanel.hidden = false;
+  el.difficultyHeading.textContent = mode === "solo" ? "ひとりで：難易度を選ぶ" : "みんなで：難易度を選ぶ";
+  el.navSolo.classList.toggle("is-active", mode === "solo");
+  el.navMultiplayer.classList.toggle("is-active", mode === "online");
+  el.difficultyHeading.focus();
+}
+
+function showSoloSetup() {
+  el.difficultyPanel.hidden = true;
+  el.soloSetup.hidden = false;
+  el.soloSetupTitle.focus();
+}
+
 function showOnlinePanel() {
   soloLaunch++;
+  el.difficultyPanel.hidden = true;
+  el.soloSetup.hidden = true;
+  el.onlinePreviewNote.hidden = !window.HASAME_PREVIEW;
+  for (const button of [el.createRoom, el.joinRoom, el.findRanked]) button.disabled = !!window.HASAME_PREVIEW;
   el.homeScreen.hidden = false;
   el.homeLanding.hidden = true;
   el.gameScreen.hidden = true;
@@ -503,7 +541,7 @@ function showOnlinePanel() {
   el.rankedQueue.hidden = true;
   el.navSolo.classList.remove("is-active");
   el.navMultiplayer.classList.add("is-active");
-  el.onlinePanel.scrollIntoView({ behavior: "smooth", block: "center" });
+  el.onlineTitle.focus();
 }
 
 function showOnlineSection(id) {
@@ -526,6 +564,8 @@ function showHome() {
   game = null;
   el.onlinePanel.hidden = true;
   el.homeLanding.hidden = false;
+  el.difficultyPanel.hidden = true;
+  el.soloSetup.hidden = true;
   el.onlineModeSelect.hidden = false;
   el.casualSetup.hidden = true;
   el.roomLobby.hidden = true;
@@ -638,8 +678,10 @@ async function loadRoom() {
   el.leaveRoom.hidden = room.status !== "waiting";
 
   if (room.status === "playing" && !onlineSession.startedGame) {
-    onlineSession.startedGame = true;
-    startGame({ mode: "casual", seed: room.id, scope: "all" });
+    const session = onlineSession;
+    session.startedGame = true;
+    try { await startOnlineIntro("casual", room.id, session); }
+    catch (error) { session.startedGame = false; showToast(readableError(error)); }
   } else if (room.status === "finished") {
     renderCasualResults(players);
   }
@@ -752,7 +794,7 @@ async function enterRankedMatch(row) {
     startedGame: true
   };
   subscribeRankedMatch();
-  startGame({ mode: "ranked", seed: match.id, scope: "all" });
+  await startOnlineIntro("ranked", match.id, onlineSession);
 }
 
 function subscribeRankedMatch() {
@@ -859,20 +901,26 @@ function cleanupChannels() {
   rankedProgressTimer = null;
 }
 
-function startGame({ mode = "solo", seed = null, scope = "all", hintPlaytest = false, selectedPool = null, selectedTargets = null, mixedScopes = null, difficulty = 2, span = null } = {}) {
-  if (!selectedPool && !events.length) {
-    showToast("イベントデータを読み込めません。ローカルサーバーから開いてください。");
+// Match IDs seed all clients with the same five questions, independent of solo settings.
+async function startOnlineIntro(mode, seed, session) {
+  const graph = await getCausalGraph();
+  if (onlineSession !== session) return;
+  const scope = "all";
+  const possible = causalTargets(graph, scope, INTRO_SPAN)
+    .sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  if (possible.length < ROUNDS_PER_GAME) throw new Error("初級の対戦には、出題できるお題が5題以上必要です。");
+  startGame({mode, seed, scope, selectedPool: [...graph.cards.values()], selectedTargets: possible,
+    difficulty: 0, span: INTRO_SPAN, graph});
+}
+
+function startGame({ mode, seed = null, scope, selectedPool, selectedTargets, difficulty, span, graph, first = "" }) {
+  if (!graph || !selectedPool || !selectedTargets?.length) {
+    showToast("この条件では、使用できる札が前後5枚ずつそろいません。");
     return;
   }
-  let pool = selectedPool ?? eventsInScope(scope);
-  if (hintPlaytest && mode === "solo") pool = pool.filter(candidateHint);
-  const possible = selectedTargets ?? (span ? eligibleSpanTargets(pool, span) : eligibleTargets(pool));
-  if (possible.length < (mixedScopes || span ? 1 : ROUNDS_PER_GAME)) {
-    showToast(span ? "指定した年代幅で札を10枚そろえられません。範囲を広げてください。" : "この範囲の札がまだ足りません。別の範囲を選んでください。");
-    return;
-  }
+  const pool = selectedPool, possible = selectedTargets;
   game = {
-    mode, seed, scope, pool, possible, mixedScopes, difficulty, span, loadingRound: false,
+    mode, seed, scope, pool, possible, difficulty, span, graph, first, totalRounds: graph ? Math.min(ROUNDS_PER_GAME, possible.length) : ROUNDS_PER_GAME, loadingRound: false,
     roundNumber: 0, total: 0, usedTargets: [], current: null,
     rounds: [],
     left: null, right: null, selectedId: null, answered: false,
@@ -881,8 +929,8 @@ function startGame({ mode = "solo", seed = null, scope = "all", hintPlaytest = f
   };
   el.totalScore.textContent = "0";
   el.modeLabel.textContent = mode === "solo" ? (SCOPE_LABELS[scope] ?? "ひとりで")
-    : mode === "casual" ? "カジュアル"
-    : "ランク";
+    : mode === "casual" ? "カジュアル・初級"
+    : "ランク・初級";
   el.rankBattleBar.hidden = mode !== "ranked";
   if (mode === "ranked" && onlineSession?.match) updateRankHud(onlineSession.match);
   el.onlineResults.hidden = true;
@@ -894,20 +942,29 @@ function startGame({ mode = "solo", seed = null, scope = "all", hintPlaytest = f
 function createRound() {
   const nextNumber = game.roundNumber + 1;
   game.random = game.seed ? seededRandom(`${game.seed}:${nextNumber}`) : Math.random;
-  const target = chooseTarget();
+  const target = nextNumber === 1 && game.first ? game.graph.cards.get(game.first) : chooseTarget();
   if (!target) {
     showToast("この範囲で出題できるお題がありません。");
     showHome();
     return;
   }
-  let [before, after] = comparableSides(game.pool, target);
-  [before, after] = game.span ? drawSpanCards(before, after, game.span, game.random)
-    : [before.slice(0, CARDS_PER_SIDE), after.slice(0, CARDS_PER_SIDE)];
+  const [before, after] = draw365Sides(game.graph, target, game.span, game.random);
+  if (before.length !== CARDS_PER_SIDE || after.length !== CARDS_PER_SIDE) {
+    showToast("この条件では札が足りません。出題範囲を広げてください。");
+    showHome();
+    return;
+  }
+  const rankScoring = [target,...before,...after].some(e => e.masked);
+  const scoreTime = rankScoring ? gameOrder : eventTime;
+  // For a custom year range the draft is already sorted by representative date.
+  // For untimed cards use only catalogue positions, never a recovered calendar date.
+  before.sort((a,b) => scoreTime(b)-scoreTime(a));
+  after.sort((a,b) => scoreTime(a)-scoreTime(b));
 
   game.roundNumber = nextNumber;
   game.usedTargets.push(target.id);
-  const candidateSpan = eventTime(after.at(-1)) - eventTime(before.at(-1));
-  game.current = { target, options: shuffle([...before, ...after], game.random), before, after, candidateSpan };
+  const candidateSpan = scoreTime(after.at(-1)) - scoreTime(before.at(-1));
+  game.current = { target, options: shuffle([...before, ...after], game.random), before, after, candidateSpan, rankScoring };
   game.left = null;
   game.right = null;
   game.selectedId = null;
@@ -915,9 +972,11 @@ function createRound() {
   game.rankResolved = false;
   game.rankSubmitted = false;
 
-  el.roundCounter.textContent = `第${game.roundNumber}問 / ${ROUNDS_PER_GAME}`;
+  el.roundCounter.textContent = `第${game.roundNumber}問 / ${game.totalRounds}`;
+  el.roundProgress.setAttribute("aria-valuemax", String(game.totalRounds));
   el.roundProgress.setAttribute("aria-valuenow", String(game.roundNumber));
   [...el.roundProgress.children].forEach((segment, index) => {
+    segment.hidden = index >= game.totalRounds;
     segment.classList.toggle("is-done", index < game.roundNumber);
     segment.classList.toggle("is-current", index === game.roundNumber - 1);
   });
@@ -927,16 +986,11 @@ function createRound() {
   el.submitAnswer.hidden = false;
   el.submitAnswer.disabled = true;
   el.nextRound.disabled = false;
-  el.nextRound.textContent = game.roundNumber === ROUNDS_PER_GAME ? "結果を見る →" : "次の問題へ →";
+  el.nextRound.textContent = game.roundNumber === game.totalRounds ? "結果を見る →" : "次の問題へ →";
   renderSlots();
   renderOptions();
   updatePlacementControls();
-  // Warm only the next selected scope, while the player is answering.
-  const active = game;
-  const upcoming = active.mixedScopes?.remaining[0];
-  if (upcoming) window.setTimeout(() => {
-    if (game === active) fetchSoloDeck(upcoming).catch(() => {});
-  }, 200);
+
 }
 
 function comparableSides(pool, target) {
@@ -1127,11 +1181,12 @@ function updatePlacementControls() {
 function submitAnswer() {
   if (!game?.left || !game?.right || game.answered) return;
   const { target, options } = game.current;
-  const correct = eventTime(game.left) < eventTime(target) && eventTime(target) < eventTime(game.right);
+  const correct = gameOrder(game.left) < gameOrder(target) && gameOrder(target) < gameOrder(game.right);
   game.lastCorrect = correct;
-  const gap = eventTime(game.right) - eventTime(game.left);
-  const closestGap = eventTime(game.current.after[0]) - eventTime(game.current.before[0]);
-  const widestGap = eventTime(game.current.after.at(-1)) - eventTime(game.current.before.at(-1));
+  const scoreTime = game.current.rankScoring ? gameOrder : eventTime;
+  const gap = scoreTime(game.right) - scoreTime(game.left);
+  const closestGap = scoreTime(game.current.after[0]) - scoreTime(game.current.before[0]);
+  const widestGap = scoreTime(game.current.after.at(-1)) - scoreTime(game.current.before.at(-1));
   let points = 0;
   if (correct) {
     points = widestGap <= closestGap ? 1000 : Math.round(1000 * (widestGap - gap) / (widestGap - closestGap));
@@ -1157,7 +1212,7 @@ function submitAnswer() {
     : "";
   el.roundPoints.textContent = points.toLocaleString("ja-JP");
   const answerGap = correct ? `選んだ札の間隔 約${formatInterval(gap)}` : "0点";
-  el.gapNote.textContent = game.mode === "solo"
+  el.gapNote.textContent = game.current.rankScoring ? "この問題は年数ではなく年表上の順番で採点" : game.mode === "solo"
     ? `${answerGap} ／ 候補全体 約${formatInterval(game.current.candidateSpan)}`
     : (correct ? `間隔 約${formatInterval(gap)}` : "0点");
 
@@ -1165,14 +1220,14 @@ function submitAnswer() {
   renderOptions();
   updatePlacementControls();
   renderReview(target, options, game.left, game.right);
-  el.nextRound.textContent = game.roundNumber === ROUNDS_PER_GAME ? "結果を見る →" : "次の問題へ →";
+  el.nextRound.textContent = game.roundNumber === game.totalRounds ? "結果を見る →" : "次の問題へ →";
   el.answerPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
 
   if (game.mode === "ranked") submitRankedRound(points);
 }
 
 function renderReview(target, options, left, right) {
-  const entries = [target, ...options].sort((a, b) => eventTime(a) - eventTime(b));
+  const entries = [target, ...options].sort((a, b) => gameOrder(a) - gameOrder(b));
   el.answerReview.replaceChildren();
   entries.forEach((event) => {
     const row = document.createElement("div");
@@ -1191,6 +1246,27 @@ function renderReview(target, options, left, right) {
     row.append(role, title, date);
     el.answerReview.append(row);
   });
+  if (!game.graph) return;
+  const links = document.createElement("section");
+  links.className = "causal-review";
+  const heading = document.createElement("h3");
+  heading.textContent = "この問題に出た札のつながり";
+  links.append(heading);
+  for (let i = 0; i < entries.length; i++) {
+    for (let j = i + 1; j < entries.length; j++) {
+      const a = entries[i], b = entries[j];
+      const {relation} = inspectCausalPair(game.graph, a.id, b.id);
+      if (!relation) continue;
+      const card = document.createElement("article");
+      const title = document.createElement("strong");
+      const explanation = document.createElement("p");
+      title.textContent = a.displayTitle + " → " + b.displayTitle;
+      explanation.textContent = relation.explanation;
+      card.append(title, explanation);
+      links.append(card);
+    }
+  }
+  if (links.childElementCount > 1) el.answerReview.append(links);
 }
 
 async function advanceRound() {
@@ -1200,32 +1276,9 @@ async function advanceRound() {
     await finishGame();
     return;
   }
-  if (game.roundNumber >= ROUNDS_PER_GAME) {
+  if (game.roundNumber >= game.totalRounds) {
     await finishGame();
     return;
-  }
-  if (game.mixedScopes) {
-    const active = game;
-    active.loadingRound = true;
-    el.nextRound.disabled = true;
-    el.nextRound.textContent = "読み込み中…";
-    try {
-      const { scope, pool, possible } = await takeSoloScope(active.mixedScopes, active.difficulty, active.span);
-      if (game !== active) return;
-      active.pool = pool;
-      active.possible = possible;
-      active.scope = scope;
-      el.modeLabel.textContent = SCOPE_LABELS[scope];
-    } catch (error) {
-      if (game === active) {
-        el.nextRound.disabled = false;
-        el.nextRound.textContent = "もう一度読み込む";
-        showToast(readableError(error));
-      }
-      return;
-    } finally {
-      active.loadingRound = false;
-    }
   }
   createRound();
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1236,10 +1289,11 @@ async function finishGame() {
   if (game.mode === "ranked") await finishRankedGame();
   el.finalScore.textContent = game.total.toLocaleString("ja-JP");
   let previousBest = 0;
-  try { previousBest = Number(localStorage.getItem(HIGH_SCORE_KEY) || 0); } catch {}
+  const recordKey = HIGH_SCORE_KEY + "-intro365-" + game.totalRounds;
+  try { previousBest = Number(localStorage.getItem(recordKey) || 0); } catch {}
   const isNewRecord = game.total > previousBest;
   const best = Math.max(previousBest, game.total);
-  try { localStorage.setItem(HIGH_SCORE_KEY, String(best)); } catch {}
+  try { localStorage.setItem(recordKey, String(best)); } catch {}
   el.bestScore.textContent = isNewRecord ? "新記録" : `最高記録 ${best.toLocaleString("ja-JP")}点`;
   renderGameSummary();
   showScreen("summaryScreen");
@@ -1268,7 +1322,7 @@ function renderGameSummary() {
 
     const eventsPanel = document.createElement("div");
     eventsPanel.className = "round-summary-events";
-    const ordered = [round.target, ...round.options].sort((a, b) => eventTime(a) - eventTime(b));
+    const ordered = [round.target, ...round.options].sort((a, b) => gameOrder(a) - gameOrder(b));
     ordered.forEach((event) => {
       const row = document.createElement("div");
       row.className = "round-summary-event";
@@ -1400,6 +1454,7 @@ function formatYear(event) {
 }
 
 function formatRevealDate(event, context) {
+  if (event.masked) return "年代非表示";
   if (event.dateLabel) return formatYear(event);
   const sameYear = context.filter((other) => other.id !== event.id && other.year === event.year);
   const year = event.year < 0 ? `紀元前${Math.abs(event.year)}年` : `${event.year}年`;
