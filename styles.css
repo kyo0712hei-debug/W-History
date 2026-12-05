@@ -383,3 +383,40 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 .mode-online:disabled, .nav-link:disabled { opacity: .72; cursor: not-allowed; transform: none; }
 .mode-disabled-label { display: block; margin: 5px 0 0; font-size: .84rem; font-weight: 700; }
+
+.period-range { min-width: 0; }
+.range-selection { min-height: 42px; padding: 9px 10px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 5px; color: #fff; background: rgb(12 10 27 / 54%); border: 1px solid rgb(203 188 255 / 21%); border-radius: 9px; font-size: 11px; font-weight: 750; line-height: 1.35; }
+.range-selection output { min-width: 0; overflow-wrap: anywhere; }
+.range-selection output:last-child { text-align: right; }
+.range-selection > span { color: var(--gold); }
+.range-control { --range-start: 0%; --range-end: 100%; height: 44px; position: relative; margin: 9px 1px 1px; touch-action: pan-y; }
+.range-track { position: absolute; top: 50%; right: 12px; left: 12px; height: 6px; overflow: hidden; background: #51486b; border: 1px solid rgb(255 255 255 / 9%); border-radius: 99px; transform: translateY(-50%); }
+.range-track-fill { position: absolute; top: 0; bottom: 0; left: var(--range-start); width: calc(var(--range-end) - var(--range-start)); background: linear-gradient(90deg, #a88cf3, #f1c84e); border-radius: inherit; }
+.range-marks { position: absolute; z-index: 1; inset: 0 12px; pointer-events: none; }
+.range-mark { position: absolute; top: 50%; width: 5px; height: 5px; background: #eee8ff; border: 1px solid #46376c; border-radius: 50%; transform: translate(-50%, -50%); }
+.range-input { position: absolute; z-index: 3; inset: 0; width: 100%; height: 44px; margin: 0; appearance: none; background: transparent; pointer-events: none; }
+.range-input.range-end { z-index: 4; }
+.range-input:focus { z-index: 5; }
+.range-input::-webkit-slider-runnable-track { height: 6px; background: transparent; }
+.range-input::-moz-range-track { height: 6px; background: transparent; }
+.range-input::-webkit-slider-thumb { width: 22px; height: 22px; margin-top: -8px; appearance: none; background: #f4d66f; border: 3px solid #fff5cb; border-radius: 50%; box-shadow: 0 0 0 3px rgb(241 200 78 / 20%), 0 3px 9px rgb(0 0 0 / 35%); cursor: grab; pointer-events: auto; }
+.range-input.range-end::-webkit-slider-thumb { background: #a78af0; border-color: #eee6ff; box-shadow: 0 0 0 3px rgb(179 160 255 / 20%), 0 3px 9px rgb(0 0 0 / 35%); }
+.range-input::-moz-range-thumb { width: 16px; height: 16px; background: #f4d66f; border: 3px solid #fff5cb; border-radius: 50%; box-shadow: 0 0 0 3px rgb(241 200 78 / 20%), 0 3px 9px rgb(0 0 0 / 35%); cursor: grab; pointer-events: auto; }
+.range-input.range-end::-moz-range-thumb { background: #a78af0; border-color: #eee6ff; box-shadow: 0 0 0 3px rgb(179 160 255 / 20%), 0 3px 9px rgb(0 0 0 / 35%); }
+.range-input:active::-webkit-slider-thumb, .range-input:active::-moz-range-thumb { cursor: grabbing; }
+.range-ticks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.range-tick { min-width: 0; min-height: 29px; padding: 4px 5px; color: #c6bfdc; background: rgb(17 14 34 / 72%); border: 1px solid rgb(203 188 255 / 14%); border-radius: 6px; cursor: pointer; font-size: 10px; font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; transition: color .15s, background .15s, border-color .15s; }
+.range-tick:hover { color: #fff; border-color: rgb(203 188 255 / 45%); }
+.range-tick.is-in-range { color: #f2eaff; background: rgb(115 85 198 / 28%); border-color: rgb(179 160 255 / 30%); }
+.range-tick.is-start, .range-tick.is-end { color: #171126; background: var(--gold); border-color: #ffe69a; font-weight: 850; }
+.range-tick.is-end { background: #c0aaff; border-color: #e0d3ff; }
+.range-control:focus-within .range-input:focus-visible { outline: none; }
+.range-control:focus-within .range-input:focus-visible::-webkit-slider-thumb { outline: 3px solid #fff; outline-offset: 3px; }
+.range-control:focus-within .range-input:focus-visible::-moz-range-thumb { outline: 3px solid #fff; outline-offset: 3px; }
+
+.difficulty-scope-panel { margin: 20px 0; }
+.range-tick {font-size: 12px; min-height: 36px;}
+.range-selection {font-size: 13px;}
+@media (min-width: 721px) {.range-ticks {grid-template-columns: repeat(6,minmax(0,1fr));}}
+.option-meta {display:none;}
+#beginnerMode[aria-pressed="true"] {outline: 2px solid var(--gold);}

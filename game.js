@@ -36,6 +36,21 @@ let onlineAssetsPromise = null;
 let soloLaunch = 0;
 let soloLoading = false;
 let selectedMode = "solo";
+const BEGINNER_RANGE_MARKERS = [
+  { scope: "eighteenth-century", label: "18世紀の世界とアジア", tick: "18世紀" },
+  { scope: "industrial-revolution", label: "産業革命・アメリカ独立前後", tick: "産業革命" },
+  { scope: "french-revolution", label: "フランス革命・ナポレオン前後", tick: "フランス革命" },
+  { scope: "vienna-order", label: "ウィーン体制・国民国家", tick: "ウィーン体制" },
+  { scope: "imperialism", label: "産業化・帝国主義前後", tick: "帝国主義" },
+  { scope: "world-war-one", label: "第一次大戦・戦後秩序", tick: "第一次大戦" },
+  { scope: "mass-society", label: "大衆社会・世界恐慌", tick: "大衆社会" },
+  { scope: "world-war-two", label: "第二次大戦・戦後改革", tick: "第二次大戦" },
+  { scope: "early-cold-war", label: "冷戦開始・脱植民地化", tick: "冷戦開始" },
+  { scope: "cold-war-growth", label: "冷戦・高度経済成長", tick: "高度成長" },
+  { scope: "cold-war-end", label: "新自由主義・冷戦終結", tick: "冷戦終結" },
+  { scope: "globalization-era", label: "冷戦後のグローバル化", tick: "冷戦後" }
+];
+
 const INTRO_SPAN = Object.freeze({min: 0, max: 150});
 const deckCache = new Map();
 let game = null;
@@ -54,8 +69,8 @@ document.addEventListener("DOMContentLoaded", initialize);
 
 async function initialize() {
   [
-    "homeScreen", "homeLanding", "difficultyPanel", "difficultyHeading", "difficultyBack", "beginnerMode", "soloSetup", "soloSetupTitle", "soloSetupBack", "startBeginnerSolo", "onlineTitle", "onlinePreviewNote", "gameScreen", "summaryScreen", "onlinePanel", "onlineModeSelect", "casualSetup", "roomLobby",
-    "rankedQueue", "startSolo", "multiplayer", "navSolo", "navMultiplayer", "eventCount", "causalCoverage", "roundProgress", "roundSummary", "brandHome", "scopeSelect", "hintPlaytest", "hintPlaytestLabel", "onlineBack",
+    "homeScreen", "homeLanding", "difficultyPanel", "difficultyHeading", "difficultyBack", "beginnerMode", "startBeginnerSolo", "onlineTitle", "onlinePreviewNote", "gameScreen", "summaryScreen", "onlinePanel", "onlineModeSelect", "casualSetup", "roomLobby",
+    "rankedQueue", "startSolo", "multiplayer", "navSolo", "navMultiplayer", "eventCount", "roundProgress", "roundSummary", "brandHome", "rangeStart", "rangeEnd", "rangeControl", "rangeMarks", "rangeTicks", "rangeStartLabel", "rangeEndLabel", "hintPlaytest", "hintPlaytestLabel", "onlineBack",
     "playerName", "chooseCasual", "chooseRanked", "casualBack", "createRoom", "roomCodeInput", "joinRoom",
     "roomCodeDisplay", "copyRoomCode", "roomStatus", "roomPlayerCount", "roomPlayerList", "toggleReady",
     "startRoom", "leaveRoom", "rankedBack", "rankedStatus", "findRanked", "cancelRanked", "rankedRating",
@@ -67,13 +82,15 @@ async function initialize() {
     "summaryHome", "toast"
   ].forEach((id) => { el[id] = document.getElementById(id); });
 
+  renderRangeMarkers();
+  updateRangeSelection();
   bindEvents();
   try {
     const savedName = localStorage.getItem(DISPLAY_NAME_KEY);
     if (savedName) el.playerName.value = savedName;
   } catch {}
 
-  refreshScopeControls().catch(() => {});
+  getCausalGraph().catch(() => {});
 }
 
 function readEmbedded(id) {
@@ -390,22 +407,85 @@ function causalTargets(graph, scope, span) {
       before.length >= CARDS_PER_SIDE && after.length >= CARDS_PER_SIDE;
   });
 }
-async function refreshScopeControls() {
-  const graph = await getCausalGraph();
-  const oldScope = el.scopeSelect.value;
-  for (const option of el.scopeSelect.options) {
-    option.dataset.baseLabel ??= option.textContent;
-    option.disabled = option.value !== "all" && !causalTargets(graph, option.value, INTRO_SPAN).length;
-    option.textContent = option.dataset.baseLabel + (option.disabled ? "（候補札が不足）" : "");
-  }
-  el.scopeSelect.value = Array.from(el.scopeSelect.options).find(o=>o.value===oldScope && !o.disabled)?.value ?? "all";
-  const eligible = causalTargets(graph, el.scopeSelect.value, INTRO_SPAN);
-  el.causalCoverage.textContent = `除外ペア：${graph.blocked.size}組 ／ この設定で出題可能：${eligible.length}題`;
-  el.eventCount.textContent = graph.targetIds.size.toLocaleString("ja-JP");
+function renderRangeMarkers() {
+  el.rangeTicks.replaceChildren();
+  el.rangeMarks.replaceChildren();
+  BEGINNER_RANGE_MARKERS.forEach((marker, index) => {
+    const percent = `${index / (BEGINNER_RANGE_MARKERS.length - 1) * 100}%`;
+    const mark = document.createElement("span");
+    mark.className = "range-mark";
+    mark.style.left = percent;
+    el.rangeMarks.append(mark);
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "range-tick";
+    button.dataset.index = String(index);
+    button.textContent = marker.tick;
+    button.title = marker.label;
+    button.setAttribute("aria-label", marker.label);
+    el.rangeTicks.append(button);
+  });
+  const max = String(BEGINNER_RANGE_MARKERS.length - 1);
+  el.rangeStart.max = max;
+  el.rangeEnd.max = max;
+  el.rangeStart.value = "0";
+  el.rangeEnd.value = max;
 }
+
+function updateRangeSelection(activeHandle = null) {
+  let start = Number(el.rangeStart.value);
+  let end = Number(el.rangeEnd.value);
+  if (start > end) {
+    if (activeHandle === "start") {
+      end = start;
+      el.rangeEnd.value = String(end);
+    } else {
+      start = end;
+      el.rangeStart.value = String(start);
+    }
+  }
+  const max = BEGINNER_RANGE_MARKERS.length - 1;
+  el.rangeControl.style.setProperty("--range-start", `${start / max * 100}%`);
+  el.rangeControl.style.setProperty("--range-end", `${end / max * 100}%`);
+  el.rangeStartLabel.textContent = BEGINNER_RANGE_MARKERS[start].label;
+  el.rangeEndLabel.textContent = BEGINNER_RANGE_MARKERS[end].label;
+  el.rangeStart.setAttribute("aria-valuetext", BEGINNER_RANGE_MARKERS[start].label);
+  el.rangeEnd.setAttribute("aria-valuetext", BEGINNER_RANGE_MARKERS[end].label);
+  [...el.rangeTicks.children].forEach((button, index) => {
+    button.classList.toggle("is-start", index === start);
+    button.classList.toggle("is-end", index === end);
+    button.classList.toggle("is-in-range", index > start && index < end);
+  });
+}
+
+function setRangeMarker(index) {
+  const start = Number(el.rangeStart.value);
+  const end = Number(el.rangeEnd.value);
+  const startDistance = Math.abs(index - start);
+  const endDistance = Math.abs(index - end);
+  if (index <= start || (index < end && startDistance <= endDistance)) {
+    el.rangeStart.value = String(index);
+    updateRangeSelection("start");
+  } else {
+    el.rangeEnd.value = String(index);
+    updateRangeSelection("end");
+  }
+}
+
+function selectedRange() {
+  return {
+    rangeStart: Number(el.rangeStart.value),
+    rangeEnd: Number(el.rangeEnd.value)
+  };
+}
+
 async function startSelectedSolo() {
   if (soloLoading) return;
-  const scope = el.scopeSelect.value;
+  const {rangeStart, rangeEnd} = selectedRange();
+  const scopes = new Set(BEGINNER_RANGE_MARKERS.slice(rangeStart, rangeEnd + 1).map(e => e.scope));
+  const scope = rangeStart === 0 && rangeEnd === BEGINNER_RANGE_MARKERS.length - 1 ? "all" :
+    BEGINNER_RANGE_MARKERS[rangeStart].tick + (rangeStart === rangeEnd ? "" : "〜" + BEGINNER_RANGE_MARKERS[rangeEnd].tick);
   const difficulty = selectedDifficulty(scope);
   const span = INTRO_SPAN;
   const token = ++soloLaunch;
@@ -414,7 +494,7 @@ async function startSelectedSolo() {
   try {
     const graph = await getCausalGraph();
     if (token !== soloLaunch) return;
-    const possible = causalTargets(graph, scope, span);
+    const possible = causalTargets(graph, "all", span).filter(e => scopes.has(e.scope));
     if (!possible.length) {
       throw new Error("この条件では、使用できる札が前後5枚ずつそろいません。出題範囲を広げてください。");
     }
@@ -424,12 +504,15 @@ async function startSelectedSolo() {
 }
 
 function bindEvents() {
-  el.scopeSelect.addEventListener("change", () =>
-    refreshScopeControls().catch(error => showToast(readableError(error))));
+  el.rangeStart.addEventListener("input", () => updateRangeSelection("start"));
+  el.rangeEnd.addEventListener("input", () => updateRangeSelection("end"));
+  el.rangeTicks.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-index]");
+    if (button) setRangeMarker(Number(button.dataset.index));
+  });
   [el.startSolo, el.navSolo].forEach(button => button.addEventListener("click", () => showDifficulty("solo")));
   el.difficultyBack.addEventListener("click", showHome);
-  el.soloSetupBack.addEventListener("click", () => showDifficulty("solo"));
-  el.beginnerMode.addEventListener("click", () => selectedMode === "online" ? showOnlinePanel() : showSoloSetup());
+  el.beginnerMode.addEventListener("click", () => selectedMode === "online" ? showOnlinePanel() : el.rangeStart.focus());
   el.startBeginnerSolo.addEventListener("click", startSelectedSolo);
   el.onlineBack.addEventListener("click", () => showDifficulty("online"));
   el.chooseCasual.addEventListener("click", () => showOnlineSection("casualSetup"));
@@ -518,16 +601,9 @@ function showDifficulty(mode) {
   el.difficultyHeading.focus();
 }
 
-function showSoloSetup() {
-  el.difficultyPanel.hidden = true;
-  el.soloSetup.hidden = false;
-  el.soloSetupTitle.focus();
-}
-
 function showOnlinePanel() {
   soloLaunch++;
   el.difficultyPanel.hidden = true;
-  el.soloSetup.hidden = true;
   el.onlinePreviewNote.hidden = !window.HASAME_PREVIEW;
   for (const button of [el.createRoom, el.joinRoom, el.findRanked]) button.disabled = !!window.HASAME_PREVIEW;
   el.homeScreen.hidden = false;
@@ -565,7 +641,6 @@ function showHome() {
   el.onlinePanel.hidden = true;
   el.homeLanding.hidden = false;
   el.difficultyPanel.hidden = true;
-  el.soloSetup.hidden = true;
   el.onlineModeSelect.hidden = false;
   el.casualSetup.hidden = true;
   el.roomLobby.hidden = true;
